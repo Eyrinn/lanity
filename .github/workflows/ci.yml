@@ -71,16 +71,16 @@ jobs:
       - name: Build
         run: |
           xcodebuild build-for-testing \
-            -project Lanita.xcodeproj \
-            -scheme Lanita \
+            -project Lanity.xcodeproj \
+            -scheme Lanity \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
 
       - name: Test
         run: |
           xcodebuild test-without-building \
-            -project Lanita.xcodeproj \
-            -scheme Lanita \
+            -project Lanity.xcodeproj \
+            -scheme Lanity \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
 
@@ -90,8 +90,8 @@ jobs:
         # A simulator build needs no code signing.
         run: |
           xcodebuild build \
-            -project Lanita.xcodeproj \
-            -scheme Lanita \
+            -project Lanity.xcodeproj \
+            -scheme Lanity \
             -configuration Release \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \

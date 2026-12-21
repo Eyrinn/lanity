@@ -3,12 +3,12 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # The source of truth for the Xcode project. Run scripts/generate.sh to generate
-# Lanita.xcodeproj from it; the generated project is never committed.
+# Lanity.xcodeproj from it; the generated project is never committed.
 
-name: Lanita
+name: Lanity
 
 options:
-  bundleIdPrefix: app.lanita
+  bundleIdPrefix: app.lanity
   developmentLanguage: en
   deploymentTarget:
     iOS: "18.0"
@@ -26,7 +26,7 @@ packages:
     path: Packages/LocalStore
 
 targets:
-  Lanita:
+  Lanity:
     type: application
     platform: iOS
     sources:
@@ -36,10 +36,10 @@ targets:
       - package: LocalStore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.lanita.ios
+        PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Lanita
+        INFOPLIST_KEY_CFBundleDisplayName: Lanity
         # The app has no icon yet. Without this, the asset catalog step looks for AppIcon.
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -49,31 +49,31 @@ targets:
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
 
-  # Unit tests hosted in the app, for the types of the app target itself. The Lanita
+  # Unit tests hosted in the app, for the types of the app target itself. The Lanity
   # scheme runs them with the package tests, in CI too.
-  LanitaTests:
+  LanityTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: AppTests
     dependencies:
-      - target: Lanita
+      - target: Lanity
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.lanita.ios.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios.tests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
-  Lanita:
+  Lanity:
     build:
       targets:
-        Lanita: all
-        LanitaTests: [test]
+        Lanity: all
+        LanityTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - LanitaTests
+        - LanityTests
         - package: Core/CoreTests
         - package: LocalStore/LocalStoreTests
