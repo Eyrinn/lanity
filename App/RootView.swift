@@ -7,7 +7,7 @@ import SwiftUI
 /// The first screen. A placeholder until the first feature lands.
 struct RootView: View {
     var body: some View {
-        ContentUnavailableView("Lanita", systemImage: "checklist",
+        ContentUnavailableView("Lanity", systemImage: "checklist",
                                description: Text("Nothing here yet."))
     }
 }

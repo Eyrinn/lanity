@@ -5,7 +5,7 @@
 import SwiftUI
 
 @main
-struct LanitaApp: App {
+struct LanityApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()

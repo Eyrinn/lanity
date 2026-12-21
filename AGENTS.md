@@ -1,4 +1,4 @@
-# Lanita
+# Lanity
 
 An iPhone app for organizing everyday life: capture your own ideas, goals and needs, and see them through to done. This repository is public and licensed under the Mozilla Public License 2.0 (`LICENSE`).
 
@@ -27,9 +27,9 @@ Everything in this repository is in English: code, comments, docs, commit messag
 
 - **Platform**: iPhone only, SwiftUI, iOS 18 minimum. Xcode 27, Swift 6 language mode, strict concurrency `complete`.
 - **Architecture**: MV, plain SwiftUI with `@Observable` (owned with `@State`, bound with `@Bindable`). No MVVM, TCA or Clean layers; add a model type only where a screen's logic needs its own tests.
-- **Project generation**: XcodeGen. `project.yml` is the source of truth; `scripts/generate.sh` generates `Lanita.xcodeproj`, which is never committed. XcodeGen is pinned in `.mise.toml`.
+- **Project generation**: XcodeGen. `project.yml` is the source of truth; `scripts/generate.sh` generates `Lanity.xcodeproj`, which is never committed. XcodeGen is pinned in `.mise.toml`.
 - **Local database**: GRDB 7.x in the `LocalStore` package, behind protocols in `Core` (`Core` never imports GRDB). Records are `Sendable` value types. Migrations are explicit `DatabaseMigrator` steps with a migration test; tests use an in-memory database.
-- **CI** builds and tests the `Lanita` scheme on every pull request with Xcode 27, then builds Release.
+- **CI** builds and tests the `Lanity` scheme on every pull request with Xcode 27, then builds Release.
 
 ## Outdated SwiftUI code from AI
 
