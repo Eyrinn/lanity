@@ -42,7 +42,9 @@ public protocol HabitStoring: Sendable {
 
     /// Saves the draft's name, emoji, unit and reminders for the whole history. When the
     /// goals differ from the rule in force on `day`, they become a rule effective on
-    /// `day`, replacing a rule already effective on that day.
+    /// `day`, replacing a rule already effective on that day. A rule effective after `day`
+    /// was saved before this save, so it is removed, and the goals of this save are in force
+    /// from `day` on.
     func updateHabit(_ id: Habit.ID, to draft: HabitDraft, on day: Day) async throws
 
     /// Puts the active habits in the order of `ids`, which names each of them once.
