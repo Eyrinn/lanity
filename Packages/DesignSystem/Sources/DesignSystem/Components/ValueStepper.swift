@@ -48,7 +48,9 @@ public struct StepperBounds: Sendable, Hashable {
 /// A value between a minus and a plus button, on a pill-shaped track.
 ///
 /// At the lower bound the minus button is disabled, and at the upper bound the plus button is:
-/// it loses its disc and its glyph turns to the disabled colour. VoiceOver reads the value as
+/// it loses its disc and its glyph turns to the disabled colour. A stepper disabled as a whole,
+/// on its own or through the row that holds it, draws its value in the disabled text colour on
+/// the disabled fill, and neither button has its disc. VoiceOver reads the value as
 /// one adjustable element, with the label the caller gives, so a swipe up or down changes it.
 /// The buttons stay separate elements, and VoiceOver reports a disabled one as dimmed.
 public struct ValueStepper: View {
@@ -83,7 +85,7 @@ public struct ValueStepper: View {
                 .typography(Tokens.Typography.iOSHeadline)
                 .monospacedDigit()
                 .lineLimit(1)
-                .foregroundStyle(Tokens.Theme.textPrimary)
+                .foregroundStyle(isEnabled ? Tokens.Theme.textPrimary : Tokens.Theme.disabledText)
                 .frame(minWidth: 56)
                 .accessibilityLabel(label)
                 .accessibilityValue(Text(value, format: .number))
@@ -100,7 +102,7 @@ public struct ValueStepper: View {
             }
         }
         .padding(Tokens.Dimension.space4)
-        .background(Tokens.Theme.controlFill, in: Capsule())
+        .background(isEnabled ? Tokens.Theme.controlFill : Tokens.Theme.disabledFill, in: Capsule())
         .accessibilityElement(children: .contain)
     }
 }
@@ -146,6 +148,8 @@ private struct ValueStepperPreview: View {
             ValueStepper("Daily goal", value: $free, in: 0...7)
             ValueStepper("Daily goal", value: $atLowerBound, in: 0...7)
             ValueStepper("Daily goal", value: $atUpperBound, in: 0...7)
+            ValueStepper("Daily goal", value: $free, in: 0...7)
+                .disabled(true)
         }
     }
 }
