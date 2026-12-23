@@ -8,9 +8,14 @@ import SwiftUI
 ///
 /// The leading view sits at the leading edge and the trailing view at the trailing edge. The
 /// title is centred on the whole width of the bar, not between the two side views, so it does
-/// not move when one of them is wider or hidden. The title gets the width left between two
-/// equal side insets, each the wider side view plus a gap, and never less than
-/// `minimumSideWidth`. A title longer than that width is cut by the title view itself.
+/// not move when one of them is wider or hidden. The centred title gets the width left between
+/// two equal side insets, each the wider side view plus a gap, and never less than
+/// `minimumSideWidth`.
+///
+/// When the title does not fit that width and the space between the two side views is wider,
+/// the title takes that space instead and is centred in it. This keeps the title readable when
+/// a side view is wide, as it is at the largest text sizes. A title longer than the width it
+/// gets is cut by the title view itself.
 struct CenteredTitleLayout: Layout {
     /// The smallest inset on each side of the title.
     var minimumSideWidth: CGFloat = 0
@@ -22,19 +27,39 @@ struct CenteredTitleLayout: Layout {
         max(minimum, max(leading, trailing) + gap)
     }
 
+    /// The width the title gets in a bar of the given width, and the x of its centre from the
+    /// bar's leading edge.
+    ///
+    /// - Parameter title: The width the title would take on one line.
+    static func titleSlot(
+        width: CGFloat, leading: CGFloat, title: CGFloat, trailing: CGFloat, gap: CGFloat, minimum: CGFloat
+    ) -> (width: CGFloat, midX: CGFloat) {
+        let inset = sideInset(leading: leading, trailing: trailing, gap: gap, minimum: minimum)
+        let centred = max(0, width - 2 * inset)
+        let leadingEdge = max(minimum, leading + gap)
+        let trailingEdge = max(minimum, trailing + gap)
+        let between = max(0, width - leadingEdge - trailingEdge)
+        guard title > centred, between > centred else { return (centred, width / 2) }
+        return (between, leadingEdge + between / 2)
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 3 else { return .zero }
         let leading = subviews[0].sizeThatFits(.unspecified)
         let trailing = subviews[2].sizeThatFits(.unspecified)
-        let inset = Self.sideInset(
-            leading: leading.width, trailing: trailing.width, gap: gap, minimum: minimumSideWidth)
+        let idealTitle = subviews[1].sizeThatFits(.unspecified).width
         let width: CGFloat
         if let proposed = proposal.width, proposed.isFinite {
             width = proposed
         } else {
-            width = 2 * inset + subviews[1].sizeThatFits(.unspecified).width
+            let inset = Self.sideInset(
+                leading: leading.width, trailing: trailing.width, gap: gap, minimum: minimumSideWidth)
+            width = 2 * inset + idealTitle
         }
-        let title = subviews[1].sizeThatFits(ProposedViewSize(width: max(0, width - 2 * inset), height: nil))
+        let slot = Self.titleSlot(
+            width: width, leading: leading.width, title: idealTitle, trailing: trailing.width,
+            gap: gap, minimum: minimumSideWidth)
+        let title = subviews[1].sizeThatFits(ProposedViewSize(width: slot.width, height: nil))
         return CGSize(width: width, height: max(leading.height, title.height, trailing.height))
     }
 
@@ -42,13 +67,15 @@ struct CenteredTitleLayout: Layout {
         guard subviews.count == 3 else { return }
         let leading = subviews[0].sizeThatFits(.unspecified)
         let trailing = subviews[2].sizeThatFits(.unspecified)
-        let inset = Self.sideInset(
-            leading: leading.width, trailing: trailing.width, gap: gap, minimum: minimumSideWidth)
+        let slot = Self.titleSlot(
+            width: bounds.width, leading: leading.width,
+            title: subviews[1].sizeThatFits(.unspecified).width, trailing: trailing.width,
+            gap: gap, minimum: minimumSideWidth)
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: .unspecified)
         subviews[1].place(
-            at: CGPoint(x: bounds.midX, y: bounds.midY),
+            at: CGPoint(x: bounds.minX + slot.midX, y: bounds.midY),
             anchor: .center,
-            proposal: ProposedViewSize(width: max(0, bounds.width - 2 * inset), height: bounds.height)
+            proposal: ProposedViewSize(width: slot.width, height: bounds.height)
         )
         subviews[2].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
     }

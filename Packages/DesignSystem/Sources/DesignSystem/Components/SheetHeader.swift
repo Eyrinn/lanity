@@ -24,8 +24,9 @@ public struct HeaderAction {
 /// The top of a sheet: a grabber, then a cancel action, a title and a confirm action.
 ///
 /// The title stays centred on the sheet whatever the widths of the two actions, and when one
-/// of them is missing. It is one line, and a title too long for the space between the actions
-/// ends with an ellipsis. VoiceOver reads the title as a heading.
+/// of them is missing. When it does not fit there, as at the largest text sizes, it takes the
+/// space between the actions instead. It is one line, and a title too long for the space it
+/// gets ends with an ellipsis. VoiceOver reads the title as a heading.
 ///
 /// The header draws its own grabber, so a sheet that shows it hides the system's drag
 /// indicator with `.presentationDragIndicator(.hidden)`.

@@ -8,8 +8,9 @@ import SwiftUI
 /// action at the end, which can be disabled.
 ///
 /// The bar is at least 44 points high. The title stays centred on the page, with at least
-/// 72 points on each side, and is one line that ends with an ellipsis when it is too long.
-/// VoiceOver reads the title as a heading.
+/// 72 points on each side. When it does not fit there, as at the largest text sizes, it takes
+/// the space between the side views instead. It is one line that ends with an ellipsis when it
+/// is too long. VoiceOver reads the title as a heading.
 public struct NavigationBar: View {
     /// The button at the leading end of the bar.
     public enum Leading {
