@@ -4,8 +4,9 @@
 
 import SwiftUI
 
-/// Every shared component on one page, in its states. It exists for its previews, which show
-/// the components in light and in dark.
+/// A selection of the shared components on one page, in their main states. It exists for its
+/// previews, which show the components in light and in dark. It does not show every component
+/// or every state: the previews in each component's own file show it in more states.
 struct ComponentCatalog: View {
     @State private var segment = "Active"
     @State private var goal = 2
