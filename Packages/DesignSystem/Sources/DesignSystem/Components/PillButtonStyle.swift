@@ -7,8 +7,10 @@ import SwiftUI
 /// A pill-shaped button: filled with the accent colour, or tinted with it.
 ///
 /// The regular size is 48 points high. The compact size is 36 points high and still takes a
-/// touch over 44 points. A disabled button is drawn in the disabled colours. Use it through
-/// `.buttonStyle(.filled)`, `.buttonStyle(.tinted)` or `.buttonStyle(.tinted(.compact))`.
+/// touch over 44 points. A pressed filled button is drawn with the pressed accent fill, and a
+/// pressed tinted button fades, because the design has no pressed tint. A disabled button is
+/// drawn in the disabled colours. Use it through `.buttonStyle(.filled)`,
+/// `.buttonStyle(.tinted)` or `.buttonStyle(.tinted(.compact))`.
 public struct PillButtonStyle: ButtonStyle {
     public enum Variant: Sendable {
         /// The accent colour as the fill, for the main action.
@@ -34,6 +36,15 @@ public struct PillButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         PillButton(configuration: configuration, variant: variant, size: size)
+    }
+
+    /// The fill of a button of the given variant and state.
+    static func fill(of variant: Variant, isEnabled: Bool, isPressed: Bool) -> Color {
+        guard isEnabled else { return Tokens.Theme.disabledFill }
+        switch variant {
+        case .filled: return isPressed ? Tokens.Theme.accentFillPressed : Tokens.Theme.accentFill
+        case .tinted: return Tokens.Theme.accentTint
+        }
     }
 }
 
@@ -67,22 +78,17 @@ private struct PillButton: View {
         .padding(.vertical, size == .regular ? Tokens.Dimension.space12 : Tokens.Dimension.space8)
         .padding(.horizontal, size == .regular ? Tokens.Dimension.space20 : Tokens.Dimension.space16)
         .frame(minHeight: size == .regular ? 48 : 36)
-        .background(fill, in: Capsule())
+        .background(
+            PillButtonStyle.fill(of: variant, isEnabled: isEnabled, isPressed: configuration.isPressed),
+            in: Capsule()
+        )
         .overlay {
             if isEnabled && variant == .filled {
                 Capsule().strokeBorder(Tokens.Theme.accentStroke, lineWidth: 1)
             }
         }
-        .opacity(configuration.isPressed ? 0.7 : 1)
+        .opacity(variant == .tinted && configuration.isPressed ? 0.7 : 1)
         .minimumHitArea()
-    }
-
-    private var fill: Color {
-        guard isEnabled else { return Tokens.Theme.disabledFill }
-        switch variant {
-        case .filled: return Tokens.Theme.accentFill
-        case .tinted: return Tokens.Theme.accentTint
-        }
     }
 
     private var foreground: Color {
