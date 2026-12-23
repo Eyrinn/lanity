@@ -9,7 +9,7 @@ import GRDB
 /// The app's SQLite database. Every schema change is an explicit migration step in
 /// `LocalDatabase.migrator`, covered by a migration test.
 public final class LocalDatabase: LocalStoring {
-    private let writer: any DatabaseWriter
+    let writer: any DatabaseWriter
 
     /// Opens the database at `url`, creating it when it does not exist, and migrates it.
     public convenience init(url: URL) throws {
