@@ -5,11 +5,17 @@
 import Foundation
 
 /// When a new day starts and which day starts the week. `Core` takes these as a value
-/// and never reads storage. Keeping them between launches is left to the app; no code in
-/// this package stores them.
+/// and never reads storage. The habit store keeps them between launches, read and written
+/// through `HabitStoring`.
 public struct CalendarSettings: Hashable, Sendable, Codable {
     /// The latest hour at which a new day can start.
     public static let latestDayBoundaryHour = 6
+
+    /// The settings to use when none were saved: a new day starts at 00:00, and the week
+    /// starts on the first weekday of `calendar`, which is usually the device's calendar.
+    public static func defaults(for calendar: Calendar) -> CalendarSettings {
+        CalendarSettings(firstWeekday: Weekday(rawValue: calendar.firstWeekday) ?? .monday)
+    }
 
     /// The hour at which a new day starts, from 0 (midnight) to 6.
     public let dayBoundaryHour: Int

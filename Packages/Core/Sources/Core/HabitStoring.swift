@@ -66,4 +66,12 @@ public protocol HabitStoring: Sendable {
     /// Writes a backfill entry that sets the past `day`'s value to `value`.
     func backfillDay(_ day: Day, for id: Habit.ID, to value: Int, today: Day,
                      at moment: Date) async throws
+
+    /// The saved calendar settings. When none were saved, the defaults that
+    /// `CalendarSettings.defaults(for:)` gives for the device's calendar.
+    func calendarSettings() async throws -> CalendarSettings
+
+    /// Saves the calendar settings in place of the ones saved before. Entries that already
+    /// exist keep the day they were written for.
+    func saveCalendarSettings(_ settings: CalendarSettings) async throws
 }

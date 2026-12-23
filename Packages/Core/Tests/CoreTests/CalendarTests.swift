@@ -117,3 +117,17 @@ func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 
         #expect(settings.week(of: sunday).last == Day(year: 2027, month: 1, day: 2))
     }
 }
+
+@Suite struct CalendarSettingsDefaultsTests {
+    @Test func theDefaultsStartTheDayAtMidnightAndTheWeekOnTheCalendarsFirstWeekday() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 1
+        #expect(CalendarSettings.defaults(for: calendar)
+                == CalendarSettings(dayBoundaryHour: 0, firstWeekday: .sunday))
+        calendar.firstWeekday = 2
+        #expect(CalendarSettings.defaults(for: calendar)
+                == CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday))
+        calendar.firstWeekday = 7
+        #expect(CalendarSettings.defaults(for: calendar).firstWeekday == .saturday)
+    }
+}
