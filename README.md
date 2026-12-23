@@ -5,8 +5,8 @@ them through to done. Lanity is licensed under the Mozilla Public License 2.0 (`
 
 ## Build
 
-You need Xcode 27 and [mise](https://mise.jdx.dev), which installs the XcodeGen version that
-`.mise.toml` pins.
+You need the Xcode major version that `XCODE_MAJOR` sets in `.github/workflows/ci.yml`, and
+[mise](https://mise.jdx.dev), which installs the XcodeGen version that `.mise.toml` pins.
 
 1. Run `scripts/generate.sh`. It generates `Lanity.xcodeproj` from `project.yml`. The
    project is not committed, so run the script again after each change to `project.yml`.
