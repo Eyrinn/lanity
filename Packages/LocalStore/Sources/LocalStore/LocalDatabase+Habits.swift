@@ -70,6 +70,12 @@ extension LocalDatabase: HabitStoring {
             record.remindersEnabled = draft.remindersEnabled
             try record.update(db)
             try Self.replaceReminders(of: id, with: draft.reminders, db)
+            // The day can move back, after a later day boundary or a move to a time zone to
+            // the west. A rule saved for a later day is older than this save, so it goes,
+            // and this save is in force from `day` on.
+            try HabitRuleRecord
+                .filter(Column("habitId") == id && Column("effectiveDay") > day.ordinal)
+                .deleteAll(db)
             if try Self.history(of: id, db).rule(on: day)?.goals != draft.goals {
                 // The primary key is the habit and the day, so a rule already effective on
                 // `day` is replaced rather than joined by a second one.

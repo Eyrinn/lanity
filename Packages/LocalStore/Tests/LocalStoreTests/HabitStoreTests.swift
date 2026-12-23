@@ -152,6 +152,34 @@ private func rowCount(_ table: String, of id: Habit.ID, in store: LocalDatabase)
     #expect(read.habit.name == "Drink water")
 }
 
+// The logical day can move back: a later day boundary, or a time zone to the west, makes
+// the current day the one before. A save on that earlier day is still the newest save.
+
+@Test func aSaveOnAnEarlierDayIsNotOverriddenByARuleSavedForALaterDay() async throws {
+    let store = try LocalDatabase.inMemory()
+    let id = try await store.createHabit(draft(goals: goals(2)), on: monday,
+                                         at: moment(monday, 9))
+    try await store.updateHabit(id, to: draft(goals: goals(3)), on: wednesday)
+    try await store.updateHabit(id, to: draft(goals: goals(4)), on: tuesday)
+
+    let history = try await snapshot(id, in: store).history
+    #expect(try history.rules == [HabitRule(effectiveDay: monday, goals: goals(2)),
+                                  HabitRule(effectiveDay: tuesday, goals: goals(4))])
+    #expect(try history.rule(on: wednesday)?.goals == goals(4))
+}
+
+@Test func aSaveOnAnEarlierDayWithThatDaysGoalsRemovesARuleSavedForALaterDay() async throws {
+    let store = try LocalDatabase.inMemory()
+    let id = try await store.createHabit(draft(goals: goals(2)), on: monday,
+                                         at: moment(monday, 9))
+    try await store.updateHabit(id, to: draft(goals: goals(3)), on: wednesday)
+    try await store.updateHabit(id, to: draft(goals: goals(2)), on: tuesday)
+
+    let history = try await snapshot(id, in: store).history
+    #expect(try history.rules == [HabitRule(effectiveDay: monday, goals: goals(2))])
+    #expect(try history.rule(on: wednesday)?.goals == goals(2))
+}
+
 @Test func anUpdateReplacesTheReminderTimes() async throws {
     let store = try LocalDatabase.inMemory()
     let id = try await store.createHabit(
