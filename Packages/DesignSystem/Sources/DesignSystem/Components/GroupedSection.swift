@@ -213,7 +213,8 @@ public struct RowValue: View {
     }
 }
 
-/// A row with a switch at its end. VoiceOver reads the row as one switch with the row's title.
+/// A row with a switch at its end. A tap anywhere on the row flips the switch, and VoiceOver
+/// reads the row as one switch with the row's title.
 public struct ToggleRow: View {
     private let title: LocalizedStringKey
     private let icon: Glyph?
@@ -229,11 +230,78 @@ public struct ToggleRow: View {
         Toggle(isOn: $isOn) {
             RowContent(title: title, icon: icon, tone: .standard)
         }
-        .toggleStyle(.switch)
-        .tint(Tokens.Theme.toggleOn)
+        .toggleStyle(ToggleRowStyle())
+    }
+}
+
+/// Lays out a toggle row: its label, then its switch, with the row's padding and height.
+private struct ToggleRowStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ToggleRowBody(configuration: configuration)
+    }
+}
+
+private struct ToggleRowBody: View {
+    let configuration: ToggleStyleConfiguration
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: Tokens.Dimension.space12) {
+            configuration.label
+            RowSwitch(isOn: configuration.isOn)
+        }
         .padding(.vertical, Tokens.Dimension.space12)
         .padding(.horizontal, Tokens.Dimension.space16)
         .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard isEnabled else { return }
+            configuration.isOn.toggle()
+        }
+        .animation(.snappy(duration: 0.2), value: configuration.isOn)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) {
+                configuration.label
+            }
+            .toggleStyle(.switch)
+        }
+    }
+}
+
+/// The switch of a toggle row, 52 by 32 points, drawn in the toggle colours.
+///
+/// On, the track takes the on colour and the knob sits at the trailing end. Off, the track takes
+/// the off colour and the knob sits at the leading end. Disabled, the track takes the disabled
+/// fill and the knob keeps its colour.
+private struct RowSwitch: View {
+    let isOn: Bool
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Capsule()
+            .fill(trackColor)
+            .overlay {
+                if isOn && isEnabled {
+                    Capsule().strokeBorder(Tokens.Theme.accentStroke, lineWidth: 1)
+                }
+            }
+            .overlay(alignment: isOn ? .trailing : .leading) {
+                // The design draws this shadow in black in both themes; it has no colour token.
+                Circle()
+                    .fill(Tokens.Theme.toggleKnob)
+                    .frame(width: 24, height: 24)
+                    .shadow(color: .black.opacity(0.18), radius: 2, x: 0, y: 2)
+                    .padding(Tokens.Dimension.space4)
+            }
+            .frame(width: 52, height: 32)
+            .accessibilityHidden(true)
+    }
+
+    private var trackColor: Color {
+        guard isEnabled else { return Tokens.Theme.disabledFill }
+        return isOn ? Tokens.Theme.toggleOn : Tokens.Theme.toggleOff
     }
 }
 
@@ -286,6 +354,7 @@ public struct CheckRow: View {
 
 private struct GroupedSectionPreview: View {
     @State private var reminders = true
+    @State private var sounds = false
     @State private var goal = 2
     @State private var language = "English"
 
@@ -302,6 +371,7 @@ private struct GroupedSectionPreview: View {
                     }
                     .buttonStyle(.plain)
                     ToggleRow("Reminders", icon: .gear, isOn: $reminders)
+                    ToggleRow("Sounds", icon: .bell, isOn: $sounds)
                     ListRow("Daily goal") {
                         ValueStepper("Daily goal", value: $goal, in: 1...9)
                     }

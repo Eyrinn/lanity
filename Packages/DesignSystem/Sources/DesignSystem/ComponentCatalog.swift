@@ -14,6 +14,7 @@ struct ComponentCatalog: View {
     @State private var monday = true
     @State private var tuesday = false
     @State private var reminders = true
+    @State private var sounds = false
 
     var body: some View {
         PreviewSurface {
@@ -69,12 +70,13 @@ struct ComponentCatalog: View {
                     }
                 }
                 section("Lists") {
-                    GroupedSection("Settings", trailing: "3") {
+                    GroupedSection("Settings", trailing: "4") {
                         Button {} label: {
                             ListRow("Theme", icon: .theme) { RowValue("System") }
                         }
                         .buttonStyle(.plain)
                         ToggleRow("Reminders", icon: .gear, isOn: $reminders)
+                        ToggleRow("Sounds", icon: .bell, isOn: $sounds)
                         ListRow("Daily goal") {
                             ValueStepper("Daily goal", value: $goal, in: 1...7)
                         }
