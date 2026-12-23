@@ -64,8 +64,8 @@ struct ComponentCatalog: View {
                         DayChip("T", accessibilityName: "Tuesday", isOn: $tuesday)
                     }
                     HStack(spacing: Tokens.Dimension.space8) {
-                        Badge("Backfilled", icon: .arrowUturnBackward, tone: .neutral)
-                        Badge("Backfilled", icon: .arrowUturnBackward, tone: .accent)
+                        Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .neutral)
+                        Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .accent)
                     }
                 }
                 section("Lists") {
