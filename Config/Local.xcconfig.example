@@ -1,0 +1,13 @@
+// Local build settings for this machine.
+//
+// Copy this file to Config/Local.xcconfig and fill in the values. Git ignores
+// Config/Local.xcconfig, so the values stay on this machine. The app target takes its build
+// settings from this file, and Xcode reads the file again on each build.
+// scripts/generate.sh also records the team in the target's attributes in the generated
+// project. Thus a team set here stays after scripts/generate.sh runs again. After you change
+// the team, run scripts/generate.sh again, so that the attributes show the new team.
+//
+// DEVELOPMENT_TEAM is the ten-character Team ID that signs the app on a device. Find it in
+// Xcode under Settings > Accounts, or in the Apple Developer account under Membership
+// details. Leave it empty to build for the simulator only.
+DEVELOPMENT_TEAM =

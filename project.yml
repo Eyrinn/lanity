@@ -13,6 +13,11 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+  # The app target reads Config/Local.xcconfig, which git ignores and a plain clone does
+  # not have. Xcode refuses to build with a missing base configuration file, so an empty
+  # one is created before generation when the file does not exist. An existing file is
+  # never changed. Config/Local.xcconfig.example says what the file holds.
+  preGenCommand: "[ -f Config/Local.xcconfig ] || : > Config/Local.xcconfig"
 
 settings:
   base:
@@ -34,8 +39,19 @@ targets:
     dependencies:
       - package: Core
       - package: LocalStore
+    # Settings for this machine only, such as DEVELOPMENT_TEAM. The settings below override
+    # the file, so it cannot change the bundle identifier or the other values set here.
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
     settings:
       base:
+        # The file overrides the project-level settings above. Thus the target sets the Swift
+        # version, the strict concurrency level and the deployment target again here, where
+        # the file cannot override them.
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
