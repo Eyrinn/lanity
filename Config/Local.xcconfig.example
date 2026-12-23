@@ -1,8 +1,9 @@
 // Local build settings for this machine.
 //
 // Copy this file to Config/Local.xcconfig and fill in the values. Git ignores
-// Config/Local.xcconfig, so the values stay on this machine. The app target reads the file
-// each time scripts/generate.sh generates the project, so a team set here is kept.
+// Config/Local.xcconfig, so the values stay on this machine. The generated project refers
+// to the file and does not copy its values. Thus a team set here stays after
+// scripts/generate.sh runs again, and Xcode uses a changed value on the next build.
 //
 // DEVELOPMENT_TEAM is the ten-character Team ID that signs the app on a device. Find it in
 // Xcode under Settings > Accounts, or in the Apple Developer account under Membership
