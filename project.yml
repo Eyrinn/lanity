@@ -46,6 +46,12 @@ targets:
       Release: Config/Local.xcconfig
     settings:
       base:
+        # The file overrides the project-level settings above. Thus the target sets the Swift
+        # version, the strict concurrency level and the deployment target again here, where
+        # the file cannot override them.
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
