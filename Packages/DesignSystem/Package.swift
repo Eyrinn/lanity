@@ -5,8 +5,8 @@
 
 import PackageDescription
 
-// DesignSystem holds the design tokens and the shared views the screens are built from.
-// It imports SwiftUI only and knows nothing about the app's data.
+// DesignSystem holds the design tokens. It imports SwiftUI, and UIKit or AppKit so that
+// each colour follows the light or dark appearance. It knows nothing about the app's data.
 let package = Package(
     name: "DesignSystem",
     platforms: [
