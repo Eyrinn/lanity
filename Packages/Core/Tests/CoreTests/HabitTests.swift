@@ -96,11 +96,20 @@ let weekdaysOnly: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, .fri
         #expect(ReminderTime(hour: 24, minute: 0) == nil)
     }
 
-    @Test func aDraftKeepsEachTimeOnceInOrder() throws {
-        let times = [480, 420, 480].compactMap { ReminderTime(minuteOfDay: $0) }
+    @Test func aDraftKeepsItsTimesInOrder() throws {
+        let times = [480, 420, 1200].compactMap { ReminderTime(minuteOfDay: $0) }
         let draft = try HabitDraft(name: "Water", emoji: "💧", unit: "glasses",
                                    goals: HabitGoals(dailyGoal: 8), reminders: times)
-        #expect(draft.reminders.map(\.minuteOfDay) == [420, 480])
+        #expect(draft.reminders.map(\.minuteOfDay) == [420, 480, 1200])
+    }
+
+    @Test func aDraftRefusesARepeatedTime() throws {
+        let goals = try HabitGoals(dailyGoal: 8)
+        let times = [480, 420, 480].compactMap { ReminderTime(minuteOfDay: $0) }
+        #expect(throws: HabitDraftError.repeatedReminder(ReminderTime(minuteOfDay: 480)!)) {
+            try HabitDraft(name: "Water", emoji: "💧", unit: "glasses", goals: goals,
+                           reminders: times)
+        }
     }
 
     @Test func aDraftRefusesMoreThanTenTimes() throws {

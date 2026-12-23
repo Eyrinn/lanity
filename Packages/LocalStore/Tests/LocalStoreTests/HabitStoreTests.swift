@@ -164,6 +164,27 @@ private func rowCount(_ table: String, of id: Habit.ID, in store: LocalDatabase)
 
 // MARK: Refused writes
 
+@Test func elevenReminderTimesAreRefusedAndTheHabitKeepsItsTimes() async throws {
+    let store = try LocalDatabase.inMemory()
+    let earlier = [ReminderTime(hour: 8, minute: 0)!, ReminderTime(hour: 20, minute: 0)!]
+    let id = try await store.createHabit(draft(goals: goals(1), reminders: earlier),
+                                         on: monday, at: moment(monday, 9))
+    let eleven = (0..<11).compactMap { ReminderTime(hour: $0 + 6, minute: 30) }
+    #expect(eleven.count == 11)
+
+    await #expect(throws: HabitDraftError.tooManyReminders(11)) {
+        try await store.updateHabit(id, to: draft(goals: goals(1), reminders: eleven),
+                                    on: tuesday)
+    }
+    await #expect(throws: HabitDraftError.repeatedReminder(earlier[0])) {
+        try await store.updateHabit(id, to: draft(goals: goals(1),
+                                                  reminders: earlier + [earlier[0]]),
+                                    on: tuesday)
+    }
+    #expect(try await snapshot(id, in: store).reminders == earlier)
+    #expect(try await rowCount("reminder", of: id, in: store) == 2)
+}
+
 @Test func aStepAtTheGoalIsRefusedAndTheValueStaysAtTheGoal() async throws {
     let store = try LocalDatabase.inMemory()
     let id = try await store.createHabit(draft(goals: goals(2)), on: monday,

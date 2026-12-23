@@ -171,8 +171,10 @@ public struct ReminderTime: Hashable, Comparable, Sendable {
 
 /// Why a habit draft cannot be made.
 public enum HabitDraftError: Error, Hashable, Sendable {
-    /// More distinct reminder times than `ReminderTime.maxPerHabit`.
+    /// More reminder times than `ReminderTime.maxPerHabit`.
     case tooManyReminders(Int)
+    /// A reminder time given more than once.
+    case repeatedReminder(ReminderTime)
 }
 
 /// What the user enters to create a habit or to change one.
@@ -185,20 +187,24 @@ public struct HabitDraft: Hashable, Sendable {
     /// The reminder times in order, each once.
     public let reminders: [ReminderTime]
 
-    /// Repeated reminder times are kept once. More than `ReminderTime.maxPerHabit`
-    /// distinct times are refused.
+    /// The reminder times are kept in order. A time given twice is refused, and so are
+    /// more than `ReminderTime.maxPerHabit` times. A refused draft is never made, so no
+    /// save can give a habit such reminder times.
     public init(name: String, emoji: String, unit: String, goals: HabitGoals,
                 remindersEnabled: Bool = false,
                 reminders: [ReminderTime] = []) throws(HabitDraftError) {
-        let distinct = Set(reminders).sorted()
-        guard distinct.count <= ReminderTime.maxPerHabit else {
-            throw .tooManyReminders(distinct.count)
+        let sorted = reminders.sorted()
+        if let repeated = zip(sorted, sorted.dropFirst()).first(where: { $0 == $1 })?.0 {
+            throw .repeatedReminder(repeated)
+        }
+        guard sorted.count <= ReminderTime.maxPerHabit else {
+            throw .tooManyReminders(sorted.count)
         }
         self.name = name
         self.emoji = emoji
         self.unit = unit
         self.goals = goals
         self.remindersEnabled = remindersEnabled
-        self.reminders = distinct
+        self.reminders = sorted
     }
 }
