@@ -1,0 +1,128 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import SwiftUI
+
+/// A pill-shaped button: filled with the accent colour, or tinted with it.
+///
+/// The regular size is 48 points high. The compact size is 36 points high and still takes a
+/// touch over 44 points. A disabled button is drawn in the disabled colours. Use it through
+/// `.buttonStyle(.filled)`, `.buttonStyle(.tinted)` or `.buttonStyle(.tinted(.compact))`.
+public struct PillButtonStyle: ButtonStyle {
+    public enum Variant: Sendable {
+        /// The accent colour as the fill, for the main action.
+        case filled
+        /// A tint of the accent colour as the fill, for a second action.
+        case tinted
+    }
+
+    public enum Size: Sendable {
+        /// 48 points high.
+        case regular
+        /// 36 points high.
+        case compact
+    }
+
+    private let variant: Variant
+    private let size: Size
+
+    public init(_ variant: Variant, size: Size = .regular) {
+        self.variant = variant
+        self.size = size
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        PillButton(configuration: configuration, variant: variant, size: size)
+    }
+}
+
+extension ButtonStyle where Self == PillButtonStyle {
+    /// A 48-point pill filled with the accent colour.
+    public static var filled: PillButtonStyle { PillButtonStyle(.filled) }
+
+    /// A 48-point pill tinted with the accent colour.
+    public static var tinted: PillButtonStyle { PillButtonStyle(.tinted) }
+
+    /// A pill tinted with the accent colour, in the given size.
+    public static func tinted(_ size: PillButtonStyle.Size) -> PillButtonStyle {
+        PillButtonStyle(.tinted, size: size)
+    }
+}
+
+private struct PillButton: View {
+    let configuration: ButtonStyleConfiguration
+    let variant: PillButtonStyle.Variant
+    let size: PillButtonStyle.Size
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: Tokens.Dimension.space8) {
+            configuration.label
+        }
+        .typography(Tokens.Typography.iOSSubheadlineEmphasized)
+        .lineLimit(1)
+        .foregroundStyle(foreground)
+        .padding(.vertical, size == .regular ? Tokens.Dimension.space12 : Tokens.Dimension.space8)
+        .padding(.horizontal, size == .regular ? Tokens.Dimension.space20 : Tokens.Dimension.space16)
+        .frame(minHeight: size == .regular ? 48 : 36)
+        .background(fill, in: Capsule())
+        .overlay {
+            if isEnabled && variant == .filled {
+                Capsule().strokeBorder(Tokens.Theme.accentStroke, lineWidth: 1)
+            }
+        }
+        .opacity(configuration.isPressed ? 0.7 : 1)
+        .minimumHitArea()
+    }
+
+    private var fill: Color {
+        guard isEnabled else { return Tokens.Theme.disabledFill }
+        switch variant {
+        case .filled: return Tokens.Theme.accentFill
+        case .tinted: return Tokens.Theme.accentTint
+        }
+    }
+
+    private var foreground: Color {
+        guard isEnabled else { return Tokens.Theme.disabledText }
+        switch variant {
+        case .filled: return Tokens.Theme.textOnAccent
+        case .tinted: return Tokens.Theme.textAccent
+        }
+    }
+}
+
+#Preview("Light") {
+    PillButtonPreview()
+        .preferredColorScheme(.light)
+}
+
+#Preview("Dark") {
+    PillButtonPreview()
+        .preferredColorScheme(.dark)
+}
+
+private struct PillButtonPreview: View {
+    var body: some View {
+        PreviewSurface {
+            Button("Add habit") {}
+                .buttonStyle(.filled)
+            Button {} label: {
+                Label("Add habit", systemImage: Glyph.plus.name)
+            }
+            .buttonStyle(.filled)
+            Button("Add habit") {}
+                .buttonStyle(.filled)
+                .disabled(true)
+            Button("Restore") {}
+                .buttonStyle(.tinted)
+            Button("Restore") {}
+                .buttonStyle(.tinted)
+                .disabled(true)
+            Button("Restore") {}
+                .buttonStyle(.tinted(.compact))
+        }
+    }
+}
