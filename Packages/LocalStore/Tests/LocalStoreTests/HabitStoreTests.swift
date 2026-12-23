@@ -246,6 +246,60 @@ private func rowCount(_ table: String, of id: Habit.ID, in store: LocalDatabase)
     #expect(history.value(on: tuesday) == 0)
 }
 
+// MARK: Calendar settings
+
+@Test func withNoSavedSettingsTheStoreReadsTheDefaults() async throws {
+    let store = try LocalDatabase.inMemory()
+    #expect(try await store.calendarSettings() == CalendarSettings.defaults(for: .current))
+}
+
+@Test func calendarSettingsSurviveARestart() async throws {
+    let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString).appendingPathExtension("sqlite")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let saved = CalendarSettings(dayBoundaryHour: 4, firstWeekday: .sunday)
+    do {
+        let store = try LocalDatabase(url: url)
+        try await store.saveCalendarSettings(saved)
+    }
+    let reopened = try LocalDatabase(url: url)
+    let read = try await reopened.calendarSettings()
+    #expect(read == saved)
+    #expect(read.dayBoundaryHour == 4)
+    #expect(read.firstWeekday == .sunday)
+}
+
+@Test func aSecondSaveReplacesTheCalendarSettings() async throws {
+    let store = try LocalDatabase.inMemory()
+    try await store.saveCalendarSettings(CalendarSettings(dayBoundaryHour: 4, firstWeekday: .sunday))
+    let later = CalendarSettings(dayBoundaryHour: 2, firstWeekday: .monday)
+    try await store.saveCalendarSettings(later)
+
+    #expect(try await store.calendarSettings() == later)
+    let rows = try await store.writer.read { db in
+        try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM calendar_settings") ?? 0
+    }
+    #expect(rows == 1)
+}
+
+@Test func savingANewDayBoundaryDoesNotMoveAnEntry() async throws {
+    let store = try LocalDatabase.inMemory()
+    let before = CalendarSettings(dayBoundaryHour: 2, firstWeekday: .monday)
+    try await store.saveCalendarSettings(before)
+    let id = try await store.createHabit(draft(goals: goals(3)), on: monday,
+                                         at: moment(monday, 9))
+    let lateNight = moment(tuesday, 0, 30)
+    try await store.recordStep(for: id, on: try await store.calendarSettings()
+                                   .day(of: lateNight, in: timeZone),
+                               at: lateNight)
+
+    try await store.saveCalendarSettings(CalendarSettings(dayBoundaryHour: 0,
+                                                          firstWeekday: .monday))
+    let history = try await snapshot(id, in: store).history
+    #expect(history.entries.map(\.day) == [monday])
+    #expect(history.value(on: monday) == 1)
+}
+
 // MARK: Order, archive and delete
 
 @Test func reorderingPutsTheActiveHabitsInTheGivenOrder() async throws {

@@ -159,6 +159,21 @@ extension LocalDatabase: HabitStoring {
         }
     }
 
+    // MARK: Calendar settings
+
+    public func calendarSettings() async throws -> CalendarSettings {
+        try await writer.read { db in
+            try CalendarSettingsRecord.fetchOne(db)?.settings()
+        } ?? CalendarSettings.defaults(for: .current)
+    }
+
+    public func saveCalendarSettings(_ settings: CalendarSettings) async throws {
+        // Entries store the day they count for, so a new day boundary moves none of them.
+        try await writer.write { db in
+            try CalendarSettingsRecord(settings).upsert(db)
+        }
+    }
+
     // MARK: Helpers
 
     private static func habitRecord(_ id: Habit.ID, _ db: Database) throws -> HabitRecord {

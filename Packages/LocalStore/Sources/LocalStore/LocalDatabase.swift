@@ -87,6 +87,18 @@ public final class LocalDatabase: LocalStoring {
                 t.primaryKey(["habitId", "minuteOfDay"])
             }
         }
+        migrator.registerMigration("v3") { db in
+            // The calendar settings: when a new day starts and which day starts the week.
+            // The table holds at most one row, with id 1. With no row, the store reads the
+            // defaults for the device's calendar.
+            try db.create(table: "calendar_settings") { t in
+                t.primaryKey("id", .integer).check { $0 == 1 }
+                t.column("dayBoundaryHour", .integer).notNull()
+                    .check { $0 >= 0 && $0 <= CalendarSettings.latestDayBoundaryHour }
+                // `Weekday.rawValue`: 1 is Sunday, 7 is Saturday.
+                t.column("firstWeekday", .integer).notNull().check { $0 >= 1 && $0 <= 7 }
+            }
+        }
         return migrator
     }
 }

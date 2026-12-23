@@ -12,6 +12,8 @@ public enum LocalStoreError: Error, Hashable, Sendable {
     case invalidReminderTime(Int)
     /// An entry kind that `Entry.Kind` does not name.
     case invalidEntryKind(String)
+    /// A first weekday outside 1 (Sunday) to 7 (Saturday).
+    case invalidFirstWeekday(Int)
 }
 
 /// A row of the `habit` table.
@@ -123,5 +125,28 @@ struct ReminderRecord: Codable, Hashable, Sendable, FetchableRecord, Persistable
             throw LocalStoreError.invalidReminderTime(minuteOfDay)
         }
         return time
+    }
+}
+
+/// The one row of the `calendar_settings` table.
+struct CalendarSettingsRecord: Codable, Hashable, Sendable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "calendar_settings"
+
+    /// Always 1: the table keeps one row.
+    var id = 1
+    var dayBoundaryHour: Int
+    /// `Weekday.rawValue`: 1 is Sunday, 7 is Saturday.
+    var firstWeekday: Int
+
+    init(_ settings: CalendarSettings) {
+        dayBoundaryHour = settings.dayBoundaryHour
+        firstWeekday = settings.firstWeekday.rawValue
+    }
+
+    func settings() throws -> CalendarSettings {
+        guard let weekday = Weekday(rawValue: firstWeekday) else {
+            throw LocalStoreError.invalidFirstWeekday(firstWeekday)
+        }
+        return CalendarSettings(dayBoundaryHour: dayBoundaryHour, firstWeekday: weekday)
     }
 }

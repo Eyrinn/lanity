@@ -8,7 +8,7 @@ import GRDB
 import Testing
 
 /// The number of migrations `LocalDatabase.migrator` registers.
-private let latestMigrationCount = 2
+private let latestMigrationCount = 3
 
 @Test func anInMemoryDatabaseRunsEveryMigration() async throws {
     let database = try LocalDatabase.inMemory()
@@ -24,12 +24,12 @@ private let latestMigrationCount = 2
     #expect(try await reopened.appliedMigrationCount() == latestMigrationCount)
 }
 
-@Test func anEmptyDatabaseMigratesToTheHabitTables() throws {
+@Test func anEmptyDatabaseMigratesToTheHabitAndSettingsTables() throws {
     let queue = try DatabaseQueue()
     try LocalDatabase.migrator.migrate(queue)
     try queue.read { db in
         #expect(try LocalDatabase.migrator.hasCompletedMigrations(db))
-        for table in ["habit", "habit_rule", "entry", "reminder"] {
+        for table in ["habit", "habit_rule", "entry", "reminder", "calendar_settings"] {
             #expect(try db.tableExists(table), "table \(table) is missing")
         }
         for table in ["habit_rule", "entry", "reminder"] {
@@ -48,4 +48,12 @@ private let latestMigrationCount = 2
     #expect(try queue.read { try $0.tableExists("habit") } == false)
     try LocalDatabase.migrator.migrate(queue)
     #expect(try queue.read { try $0.tableExists("habit") })
+}
+
+@Test func aDatabaseWithHabitsMigratesToTheSettingsTable() throws {
+    let queue = try DatabaseQueue()
+    try LocalDatabase.migrator.migrate(queue, upTo: "v2")
+    #expect(try queue.read { try $0.tableExists("calendar_settings") } == false)
+    try LocalDatabase.migrator.migrate(queue)
+    #expect(try queue.read { try $0.tableExists("calendar_settings") })
 }
