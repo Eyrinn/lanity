@@ -4,8 +4,9 @@
 
 import Foundation
 
-/// When a new day starts and which day starts the week. The app keeps these as
-/// preferences and hands them to `Core` as a value; `Core` never reads storage.
+/// When a new day starts and which day starts the week. `Core` takes these as a value
+/// and never reads storage. Keeping them between launches is left to the app; no code in
+/// this package stores them.
 public struct CalendarSettings: Hashable, Sendable, Codable {
     /// The latest hour at which a new day can start.
     public static let latestDayBoundaryHour = 6
