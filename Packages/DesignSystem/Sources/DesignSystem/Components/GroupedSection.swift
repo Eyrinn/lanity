@@ -238,12 +238,14 @@ public struct ToggleRow: View {
 }
 
 /// A row of a list of choices. The chosen row has a checkmark at its end, and VoiceOver reads
-/// it as selected.
+/// it as selected. A disabled row draws its checkmark in the disabled colour too.
 public struct CheckRow: View {
     private let title: LocalizedStringKey
     private let icon: Glyph?
     private let isSelected: Bool
     private let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
 
     public init(
         _ title: LocalizedStringKey,
@@ -262,7 +264,7 @@ public struct CheckRow: View {
             ListRow(title, icon: icon) {
                 if isSelected {
                     GlyphView(.checkmark, side: 18)
-                        .foregroundStyle(Tokens.Theme.iconAccent)
+                        .foregroundStyle(isEnabled ? Tokens.Theme.iconAccent : Tokens.Theme.disabledText)
                         .accessibilityHidden(true)
                 }
             }
