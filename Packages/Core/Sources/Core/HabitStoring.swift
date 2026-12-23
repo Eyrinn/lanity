@@ -21,9 +21,9 @@ public struct HabitSnapshot: Identifiable, Hashable, Sendable {
     public var id: Habit.ID { habit.id }
 }
 
-/// The habits on the device, as the app sees them. This is the contract only: a type
-/// that keeps the habits in the local database conforms to it in `LocalStore`, and `Core`
-/// never imports a storage library.
+/// The habits on the device, as the app sees them. This is the contract only, and no type
+/// conforms to it yet. A type that keeps the habits in the local database is to conform
+/// to it in `LocalStore` when that work is merged. `Core` never imports a storage library.
 ///
 /// Days are passed in rather than computed by the store: the caller turns a moment into a
 /// day with `CalendarSettings.day(of:in:)`. Every write that changes a day's value is
