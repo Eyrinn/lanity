@@ -16,9 +16,12 @@ let package = Package(
     ],
     products: [
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
+        // Draws the token catalog in light and in dark into one PNG, on a Mac.
+        .executable(name: "render-token-catalog", targets: ["RenderTokenCatalog"]),
     ],
     targets: [
         .target(name: "DesignSystem"),
+        .executableTarget(name: "RenderTokenCatalog", dependencies: ["DesignSystem"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
     ]
 )
