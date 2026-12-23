@@ -66,6 +66,15 @@ class GeneratorTests(unittest.TestCase):
             handle.write("// edited by hand\n")
         self.assertEqual(run("--check", *args), 1)
 
+    def test_check_fails_when_only_the_line_endings_differ(self):
+        args = ("--tokens-dir", self.tokens_dir, "--output", self.output)
+        run(*args)
+        with open(self.output, "rb") as handle:
+            data = handle.read()
+        with open(self.output, "wb") as handle:
+            handle.write(data.replace(b"\n", b"\r\n"))
+        self.assertEqual(run("--check", *args), 1)
+
     def test_check_fails_when_the_file_is_missing(self):
         self.assertEqual(run("--check", "--tokens-dir", self.tokens_dir, "--output", self.output), 1)
 

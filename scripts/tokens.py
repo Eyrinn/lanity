@@ -389,10 +389,16 @@ def main(argv=None):
     shown = os.path.relpath(args.output, ROOT)
     if args.check:
         try:
-            with open(args.output, encoding="utf-8") as handle:
+            # newline="" keeps the line endings as the file holds them, so a file that
+            # differs only in its line endings is out of date too.
+            with open(args.output, encoding="utf-8", newline="") as handle:
                 current = handle.read()
         except FileNotFoundError:
             print("error: %s does not exist. Run scripts/tokens.py." % shown, file=sys.stderr)
+            return 1
+        if current != text and current.replace("\r\n", "\n") == text:
+            print("error: %s differs from the generated file only in its line endings, which must be"
+                  " LF. Run scripts/tokens.py and commit the result." % shown, file=sys.stderr)
             return 1
         if current != text:
             diff = difflib.unified_diff(
