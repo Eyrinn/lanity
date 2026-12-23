@@ -292,7 +292,7 @@ private struct GroupedSectionPreview: View {
             VStack(spacing: Tokens.Dimension.space24) {
                 GroupedSection("Settings", icon: .gear, trailing: "5") {
                     Button {} label: {
-                        ListRow("Theme", icon: .gear) { RowValue("System") }
+                        ListRow("Theme", icon: .theme) { RowValue("System") }
                     }
                     .buttonStyle(.plain)
                     Button {} label: {
@@ -320,7 +320,7 @@ private struct GroupedSectionPreview: View {
                 }
                 GroupedSection("Disabled") {
                     Button {} label: {
-                        ListRow("Theme", icon: .gear) { RowValue("System") }
+                        ListRow("Theme", icon: .theme) { RowValue("System") }
                     }
                     .buttonStyle(.plain)
                     ToggleRow("Reminders", icon: .gear, isOn: $reminders)

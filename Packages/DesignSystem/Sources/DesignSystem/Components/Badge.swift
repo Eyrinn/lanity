@@ -57,8 +57,8 @@ private struct BadgePreview: View {
     var body: some View {
         PreviewSurface {
             HStack(spacing: Tokens.Dimension.space8) {
-                Badge("Backfilled", icon: .undo, tone: .neutral)
-                Badge("Backfilled", icon: .undo, tone: .accent)
+                Badge("Backfilled", icon: .arrowUturnBackward, tone: .neutral)
+                Badge("Backfilled", icon: .arrowUturnBackward, tone: .accent)
                 Badge("Backfilled", tone: .accent)
             }
         }

@@ -4,34 +4,71 @@
 
 import SwiftUI
 
-/// One glyph of the design's icon set. Each glyph is named after the SF Symbol it is drawn
-/// after, such as `chevron.right`.
+/// One glyph of the design's own icon set.
+///
+/// Each glyph is a vector image in the package's asset catalog, `Glyphs.xcassets`, drawn on a
+/// 24-point grid. The catalog marks every image as a template, so a glyph takes the foreground
+/// style it is drawn with. A glyph is named after the SF Symbol it stands in for, such as
+/// `chevron.right`, but it is never drawn with that symbol.
 ///
 /// Every component draws its icons through this type, so one place decides where the images
-/// come from. Until the design's own glyphs are in the package as template images, each glyph
-/// is drawn with the SF Symbol of the same name.
-public struct Glyph: Sendable, Hashable {
-    /// The name of the glyph, which is also the name of its SF Symbol.
-    public let name: String
+/// come from.
+public enum Glyph: String, CaseIterable, Sendable {
+    case archivebox
+    case arrowClockwise = "arrow.clockwise"
+    case arrowDown = "arrow.down"
+    case arrowUp = "arrow.up"
+    case arrowUpArrowDown = "arrow.up.arrow.down"
+    case arrowUturnBackward = "arrow.uturn.backward"
+    case bell
+    case calendar
+    case candle
+    case checkmark
+    case checkmarkCircle = "checkmark.circle"
+    case chevronDown = "chevron.down"
+    case chevronLeft = "chevron.left"
+    case chevronRight = "chevron.right"
+    case clock
+    case dice
+    case doc
+    case doorOpen = "door.open"
+    case doorOpenPeople = "door.open.people"
+    case ellipsis
+    case exclamationmarkMagnifyingglass = "exclamationmark.magnifyingglass"
+    case faceSmiling = "face.smiling"
+    case folder
+    case folderMany = "folder.many"
+    case gear
+    case github
+    case handTap = "hand.tap"
+    case info
+    case line3Horizontal = "line.3.horizontal"
+    case magnifyingglass
+    case mic
+    case minus
+    case pencil
+    case personBadgeKey = "person.badge.key"
+    case personCropCircle = "person.crop.circle"
+    case plus
+    case questionmarkCircle = "questionmark.circle"
+    case squareAndArrowUp = "square.and.arrow.up"
+    case star
+    case starFive = "star.five"
+    case theme
+    case trash
+    case trayAndArrowDown = "tray.and.arrow.down"
+    case wifiSlash = "wifi.slash"
+    case world
+    case xmark
 
-    public init(_ name: String) {
-        self.name = name
-    }
+    /// The name of the glyph's image in the asset catalog.
+    public var name: String { rawValue }
 
-    /// The glyph as a template image: it takes the foreground style it is drawn with.
+    /// The glyph as a template image from the package's asset catalog. It takes the foreground
+    /// style it is drawn with.
     public var image: Image {
-        Image(systemName: name)
+        Image(rawValue, bundle: .module)
     }
-
-    public static let checkmark = Glyph("checkmark")
-    public static let chevronLeft = Glyph("chevron.left")
-    public static let chevronRight = Glyph("chevron.right")
-    public static let gear = Glyph("gear")
-    public static let minus = Glyph("minus")
-    public static let plus = Glyph("plus")
-    public static let trash = Glyph("trash")
-    public static let undo = Glyph("arrow.uturn.backward")
-    public static let xmark = Glyph("xmark")
 }
 
 /// A glyph drawn in a square of the given side.

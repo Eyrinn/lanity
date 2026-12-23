@@ -110,7 +110,11 @@ private struct PillButtonPreview: View {
             Button("Add habit") {}
                 .buttonStyle(.filled)
             Button {} label: {
-                Label("Add habit", systemImage: Glyph.plus.name)
+                Label {
+                    Text("Add habit")
+                } icon: {
+                    GlyphView(.plus, side: 16)
+                }
             }
             .buttonStyle(.filled)
             Button("Add habit") {}

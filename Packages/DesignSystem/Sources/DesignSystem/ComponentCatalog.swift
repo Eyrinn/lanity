@@ -63,14 +63,14 @@ struct ComponentCatalog: View {
                         DayChip("T", accessibilityName: "Tuesday", isOn: $tuesday)
                     }
                     HStack(spacing: Tokens.Dimension.space8) {
-                        Badge("Backfilled", icon: .undo, tone: .neutral)
-                        Badge("Backfilled", icon: .undo, tone: .accent)
+                        Badge("Backfilled", icon: .arrowUturnBackward, tone: .neutral)
+                        Badge("Backfilled", icon: .arrowUturnBackward, tone: .accent)
                     }
                 }
                 section("Lists") {
                     GroupedSection("Settings", trailing: "3") {
                         Button {} label: {
-                            ListRow("Theme", icon: .gear) { RowValue("System") }
+                            ListRow("Theme", icon: .theme) { RowValue("System") }
                         }
                         .buttonStyle(.plain)
                         ToggleRow("Reminders", icon: .gear, isOn: $reminders)
