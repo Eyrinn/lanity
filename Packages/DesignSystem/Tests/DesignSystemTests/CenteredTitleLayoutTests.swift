@@ -55,6 +55,18 @@ private struct RecordsPlacedWidth: Layout {
     #expect(placed == 87)
 }
 
+/// The minimum side width keeps a centred title clear of the bar's edges. When the title does
+/// not fit centred, it takes the space between the side views, and the minimum does not cut
+/// that space short beside a narrow side view.
+@Test func theMinimumSideWidthDoesNotShortenTheSpaceBetweenTheSideViews() {
+    // A close button 44 points wide, no confirm action, and a title 250 points wide.
+    let slot = CenteredTitleLayout.titleSlot(
+        width: 353, leading: 44, title: 250, trailing: 0, gap: 8, minimum: 72)
+    // 353 points, less the close button and its gap (52) and the gap at the trailing edge (8).
+    #expect(slot.width == 293)
+    #expect(slot.midX == 198.5)
+}
+
 @Test func aTitleThatFitsStaysCentredOnTheWholeBar() {
     let slot = CenteredTitleLayout.titleSlot(
         width: 353, leading: 60, title: 100, trailing: 40, gap: 8, minimum: 0)

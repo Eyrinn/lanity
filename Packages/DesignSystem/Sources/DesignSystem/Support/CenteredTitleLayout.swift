@@ -13,11 +13,12 @@ import SwiftUI
 /// `minimumSideWidth`.
 ///
 /// When the title does not fit that width and the space between the two side views is wider,
-/// the title takes that space instead and is centred in it. This keeps the title readable when
-/// a side view is wide, as it is at the largest text sizes. A title longer than the width it
-/// gets is cut by the title view itself.
+/// the title takes that space instead and is centred in it. That space ends a gap away from
+/// each side view, and `minimumSideWidth` does not apply to it. This keeps the title readable
+/// when a side view is wide, as it is at the largest text sizes. A title longer than the width
+/// it gets is cut by the title view itself.
 struct CenteredTitleLayout: Layout {
-    /// The smallest inset on each side of the title.
+    /// The smallest inset on each side of a centred title.
     var minimumSideWidth: CGFloat = 0
     /// The space between the wider side view and the title.
     var gap: CGFloat = Tokens.Dimension.space8
@@ -36,8 +37,8 @@ struct CenteredTitleLayout: Layout {
     ) -> (width: CGFloat, midX: CGFloat) {
         let inset = sideInset(leading: leading, trailing: trailing, gap: gap, minimum: minimum)
         let centred = max(0, width - 2 * inset)
-        let leadingEdge = max(minimum, leading + gap)
-        let trailingEdge = max(minimum, trailing + gap)
+        let leadingEdge = leading + gap
+        let trailingEdge = trailing + gap
         let between = max(0, width - leadingEdge - trailingEdge)
         guard title > centred, between > centred else { return (centred, width / 2) }
         return (between, leadingEdge + between / 2)
