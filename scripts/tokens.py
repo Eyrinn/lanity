@@ -278,7 +278,10 @@ def typography(tokens_dir):
             raise TokenError("%s: the font weight %r is not one of %s" % (where, weight, sorted(FONT_WEIGHTS)))
         size = dimension(value.get("fontSize"), where + " fontSize")
         tracking = dimension(value.get("letterSpacing", {"value": 0, "unit": "px"}), where + " letterSpacing")
-        result.append((path, text_style(path, size), design, FONT_WEIGHTS[weight], tracking, size))
+        line_height = value.get("lineHeight")
+        if isinstance(line_height, bool) or not isinstance(line_height, (int, float)) or line_height <= 0:
+            raise TokenError("%s: lineHeight must be a positive number, a ratio of the font size" % where)
+        result.append((path, text_style(path, size), design, FONT_WEIGHTS[weight], tracking, line_height, size))
     return result
 
 
@@ -355,11 +358,14 @@ def generate(tokens_dir=TOKENS_DIR):
 
     out.append("    /// The text styles. Each one takes its size from a Dynamic Type text style.")
     out.append("    public enum Typography {")
-    for path, style, design, weight, tracking, size in styles:
-        out.append("        /// `%s`: %s pt at the default text size." % ("/".join(path), number(size)))
+    for path, style, design, weight, tracking, line_height, size in styles:
         out.append(
-            "        public static let %s = TypographyToken(textStyle: .%s, design: .%s, weight: .%s, tracking: %s)"
-            % (identifier(path), style, design, weight, number(tracking))
+            "        /// `%s`: %s pt at the default text size, with lines %s pt apart."
+            % ("/".join(path), number(size), number(round(size * line_height, 2)))
+        )
+        out.append(
+            "        public static let %s = TypographyToken(textStyle: .%s, design: .%s, weight: .%s, tracking: %s, lineHeight: %s)"
+            % (identifier(path), style, design, weight, number(tracking), number(line_height))
         )
     out.append("")
     out.append("        /// Every text style with its token path, in the order of the token file.")

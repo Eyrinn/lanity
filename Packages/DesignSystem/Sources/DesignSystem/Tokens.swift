@@ -248,40 +248,40 @@ public enum Tokens {
 
     /// The text styles. Each one takes its size from a Dynamic Type text style.
     public enum Typography {
-        /// `Display/Hero`: 34 pt at the default text size.
-        public static let displayHero = TypographyToken(textStyle: .largeTitle, design: .serif, weight: .semibold, tracking: -0.34)
-        /// `Display/Title`: 28 pt at the default text size.
-        public static let displayTitle = TypographyToken(textStyle: .title, design: .serif, weight: .semibold, tracking: 0)
-        /// `Display/Card`: 22 pt at the default text size.
-        public static let displayCard = TypographyToken(textStyle: .title2, design: .serif, weight: .semibold, tracking: 0)
-        /// `iOS/LargeTitle`: 34 pt at the default text size.
-        public static let iOSLargeTitle = TypographyToken(textStyle: .largeTitle, design: .default, weight: .bold, tracking: -0.34)
-        /// `iOS/Title1`: 28 pt at the default text size.
-        public static let iOSTitle1 = TypographyToken(textStyle: .title, design: .default, weight: .bold, tracking: 0)
-        /// `iOS/Title2`: 22 pt at the default text size.
-        public static let iOSTitle2 = TypographyToken(textStyle: .title2, design: .default, weight: .bold, tracking: 0)
-        /// `iOS/Title3`: 20 pt at the default text size.
-        public static let iOSTitle3 = TypographyToken(textStyle: .title3, design: .default, weight: .semibold, tracking: 0)
-        /// `iOS/Headline`: 17 pt at the default text size.
-        public static let iOSHeadline = TypographyToken(textStyle: .headline, design: .default, weight: .semibold, tracking: 0)
-        /// `iOS/Body`: 17 pt at the default text size.
-        public static let iOSBody = TypographyToken(textStyle: .body, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/Callout`: 16 pt at the default text size.
-        public static let iOSCallout = TypographyToken(textStyle: .callout, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/Subheadline`: 15 pt at the default text size.
-        public static let iOSSubheadline = TypographyToken(textStyle: .subheadline, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/SubheadlineEmphasized`: 15 pt at the default text size.
-        public static let iOSSubheadlineEmphasized = TypographyToken(textStyle: .subheadline, design: .default, weight: .semibold, tracking: 0)
-        /// `iOS/Footnote`: 13 pt at the default text size.
-        public static let iOSFootnote = TypographyToken(textStyle: .footnote, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/FootnoteEmphasized`: 13 pt at the default text size.
-        public static let iOSFootnoteEmphasized = TypographyToken(textStyle: .footnote, design: .default, weight: .semibold, tracking: 0)
-        /// `iOS/Caption1`: 12 pt at the default text size.
-        public static let iOSCaption1 = TypographyToken(textStyle: .caption, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/Caption2`: 11 pt at the default text size.
-        public static let iOSCaption2 = TypographyToken(textStyle: .caption2, design: .default, weight: .regular, tracking: 0)
-        /// `iOS/Button`: 17 pt at the default text size.
-        public static let iOSButton = TypographyToken(textStyle: .body, design: .default, weight: .semibold, tracking: 0)
+        /// `Display/Hero`: 34 pt at the default text size, with lines 41 pt apart.
+        public static let displayHero = TypographyToken(textStyle: .largeTitle, design: .serif, weight: .semibold, tracking: -0.34, lineHeight: 1.2059)
+        /// `Display/Title`: 28 pt at the default text size, with lines 34 pt apart.
+        public static let displayTitle = TypographyToken(textStyle: .title, design: .serif, weight: .semibold, tracking: 0, lineHeight: 1.2143)
+        /// `Display/Card`: 22 pt at the default text size, with lines 28 pt apart.
+        public static let displayCard = TypographyToken(textStyle: .title2, design: .serif, weight: .semibold, tracking: 0, lineHeight: 1.2727)
+        /// `iOS/LargeTitle`: 34 pt at the default text size, with lines 41 pt apart.
+        public static let iOSLargeTitle = TypographyToken(textStyle: .largeTitle, design: .default, weight: .bold, tracking: -0.34, lineHeight: 1.2059)
+        /// `iOS/Title1`: 28 pt at the default text size, with lines 34 pt apart.
+        public static let iOSTitle1 = TypographyToken(textStyle: .title, design: .default, weight: .bold, tracking: 0, lineHeight: 1.2143)
+        /// `iOS/Title2`: 22 pt at the default text size, with lines 28 pt apart.
+        public static let iOSTitle2 = TypographyToken(textStyle: .title2, design: .default, weight: .bold, tracking: 0, lineHeight: 1.2727)
+        /// `iOS/Title3`: 20 pt at the default text size, with lines 25 pt apart.
+        public static let iOSTitle3 = TypographyToken(textStyle: .title3, design: .default, weight: .semibold, tracking: 0, lineHeight: 1.25)
+        /// `iOS/Headline`: 17 pt at the default text size, with lines 22 pt apart.
+        public static let iOSHeadline = TypographyToken(textStyle: .headline, design: .default, weight: .semibold, tracking: 0, lineHeight: 1.2941)
+        /// `iOS/Body`: 17 pt at the default text size, with lines 22 pt apart.
+        public static let iOSBody = TypographyToken(textStyle: .body, design: .default, weight: .regular, tracking: 0, lineHeight: 1.2941)
+        /// `iOS/Callout`: 16 pt at the default text size, with lines 21 pt apart.
+        public static let iOSCallout = TypographyToken(textStyle: .callout, design: .default, weight: .regular, tracking: 0, lineHeight: 1.3125)
+        /// `iOS/Subheadline`: 15 pt at the default text size, with lines 20 pt apart.
+        public static let iOSSubheadline = TypographyToken(textStyle: .subheadline, design: .default, weight: .regular, tracking: 0, lineHeight: 1.3333)
+        /// `iOS/SubheadlineEmphasized`: 15 pt at the default text size, with lines 20 pt apart.
+        public static let iOSSubheadlineEmphasized = TypographyToken(textStyle: .subheadline, design: .default, weight: .semibold, tracking: 0, lineHeight: 1.3333)
+        /// `iOS/Footnote`: 13 pt at the default text size, with lines 18 pt apart.
+        public static let iOSFootnote = TypographyToken(textStyle: .footnote, design: .default, weight: .regular, tracking: 0, lineHeight: 1.3846)
+        /// `iOS/FootnoteEmphasized`: 13 pt at the default text size, with lines 18 pt apart.
+        public static let iOSFootnoteEmphasized = TypographyToken(textStyle: .footnote, design: .default, weight: .semibold, tracking: 0, lineHeight: 1.3846)
+        /// `iOS/Caption1`: 12 pt at the default text size, with lines 16 pt apart.
+        public static let iOSCaption1 = TypographyToken(textStyle: .caption, design: .default, weight: .regular, tracking: 0, lineHeight: 1.3333)
+        /// `iOS/Caption2`: 11 pt at the default text size, with lines 13 pt apart.
+        public static let iOSCaption2 = TypographyToken(textStyle: .caption2, design: .default, weight: .regular, tracking: 0, lineHeight: 1.1818)
+        /// `iOS/Button`: 17 pt at the default text size, with lines 22 pt apart.
+        public static let iOSButton = TypographyToken(textStyle: .body, design: .default, weight: .semibold, tracking: 0, lineHeight: 1.2941)
 
         /// Every text style with its token path, in the order of the token file.
         public static let all: [NamedToken<TypographyToken>] = [

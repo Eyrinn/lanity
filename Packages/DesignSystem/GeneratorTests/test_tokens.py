@@ -100,6 +100,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("iOSButton = TypographyToken(textStyle: .body, design: .default, weight: .semibold", text)
         self.assertIn("iOSCaption1 = TypographyToken(textStyle: .caption, design: .default, weight: .regular", text)
 
+    def test_text_styles_carry_the_line_height_of_the_design(self):
+        text = tokens.generate(self.tokens_dir)
+        self.assertIn("displayTitle = TypographyToken(textStyle: .title, design: .serif, weight: .semibold, tracking: 0, lineHeight: 1.2143)", text)
+        self.assertIn("`Display/Title`: 28 pt at the default text size, with lines 34 pt apart.", text)
+
+    def test_a_text_style_with_no_line_height_is_refused(self):
+        self.rewrite("typography.json", lambda d: d["Display"]["Title"]["$value"].pop("lineHeight"))
+        with self.assertRaisesRegex(tokens.TokenError, "Display/Title: lineHeight must be a positive number"):
+            tokens.generate(self.tokens_dir)
+
     def test_a_token_missing_from_the_dark_theme_is_refused(self):
         self.rewrite("theme.dark.json", lambda d: d["text"].pop("primary"))
         with self.assertRaisesRegex(tokens.TokenError, "text/primary has no dark value"):
