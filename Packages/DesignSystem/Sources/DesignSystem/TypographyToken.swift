@@ -61,7 +61,9 @@ public struct TypographyToken: Sendable, Hashable {
         let font = UIFont(descriptor: descriptor, size: 0)
         return Self.extraLineSpacing(pointSize: font.pointSize, fontLineHeight: font.lineHeight, lineHeight: lineHeight)
         #else
-        // On a Mac the package only builds and runs its tests, with no Dynamic Type.
+        // A Mac has no Dynamic Type, so no space is added there. The token catalog that
+        // `render-token-catalog` draws on a Mac shows each style at its font's own line
+        // height, not at the design's: only an iPhone shows the design's line heights.
         return 0
         #endif
     }
