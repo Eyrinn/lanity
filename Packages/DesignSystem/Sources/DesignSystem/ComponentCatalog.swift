@@ -29,6 +29,10 @@ public struct ComponentCatalog: View {
         PreviewSurface(scrolls: scrolls) {
             VStack(alignment: .leading, spacing: Tokens.Dimension.space24) {
                 section("Navigation") {
+                    ForEach(0..<3, id: \.self) { index in
+                        Toolbar(selection: .constant(index), count: 3,
+                                pageDescription: { Text("Page \($0 + 1)") }) {}
+                    }
                     NavigationBar("Habits", leading: .back {}, confirm: HeaderAction("Edit") {})
                     SheetHeader(
                         "Correct today",
