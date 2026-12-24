@@ -48,10 +48,11 @@ struct PageIndicatorTapTests {
         return window
     }
 
-    /// Clicks the window at `x` points from the indicator's leading edge, halfway up.
-    private func click(_ window: NSWindow, atIndicatorX x: CGFloat) async {
+    /// Clicks the window at `x` points from the indicator's leading edge, and `y` points above
+    /// the indicator's middle.
+    private func click(_ window: NSWindow, atIndicatorX x: CGFloat, y: CGFloat = 0) async {
         let height = window.contentView?.frame.height ?? 0
-        let point = NSPoint(x: margin + x, y: height / 2)
+        let point = NSPoint(x: margin + x, y: height / 2 + y)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             let event = NSEvent.mouseEvent(
                 with: type,
@@ -81,6 +82,17 @@ struct PageIndicatorTapTests {
         // The middle dot spans 34 to 40 on the first page.
         await click(window, atIndicatorX: 37)
         #expect(selection.index == 1)
+    }
+
+    @Test func aTapNearTheTopOrTheBottomOfTheTapAreaShowsItsPage() async {
+        // Each tap area is 44 points high, so it reaches 22 points above and below the middle
+        // of the dots.
+        for y: CGFloat in [21.5, -21.5] {
+            let selection = Selection(0)
+            let window = window(showing: selection)
+            await click(window, atIndicatorX: 37, y: y)
+            #expect(selection.index == 1)
+        }
     }
 
     @Test func aTapOnTheMarkedDotOfTheFirstPageStaysOnIt() async {

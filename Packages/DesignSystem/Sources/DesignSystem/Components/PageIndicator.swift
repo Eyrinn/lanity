@@ -40,7 +40,7 @@ public struct PageIndicator: View {
                     .frame(width: dotWidth(of: index, current: current), height: Self.dotSize)
             }
         }
-        .padding(.vertical, Tokens.Dimension.space8)
+        .padding(.vertical, Self.verticalPadding)
         .padding(.horizontal, Self.endPadding)
         .background(Tokens.Theme.materialChrome, in: Capsule())
         .overlay {
@@ -67,6 +67,10 @@ public struct PageIndicator: View {
     private static let spacing = Tokens.Dimension.space4
     /// The space between the first or the last dot and the end of the capsule.
     private static let endPadding = Tokens.Dimension.space12
+    /// The space between the dots and the top or the bottom of the capsule.
+    private static let verticalPadding = Tokens.Dimension.space8
+    /// The height of the capsule: a dot, with the padding above and below it.
+    private static let capsuleHeight = dotSize + 2 * verticalPadding
 
     /// The width of the dot at `index` when the page at `current` is on the screen.
     private func dotWidth(of index: Int, current: Int) -> CGFloat {
@@ -95,7 +99,7 @@ public struct PageIndicator: View {
                     .onTapGesture { select(index) }
             }
         }
-        .padding(.vertical, -(TouchTarget.minimum - 24) / 2)
+        .padding(.vertical, -(TouchTarget.minimum - Self.capsuleHeight) / 2)
     }
 
     private func select(_ index: Int) {
