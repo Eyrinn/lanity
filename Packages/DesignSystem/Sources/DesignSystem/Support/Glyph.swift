@@ -8,9 +8,13 @@ import SwiftUI
 ///
 /// Each glyph is a vector image in the package's asset catalog, `Glyphs.xcassets`, drawn on a
 /// 24-point grid. The catalog marks every image as a template, so a glyph takes the foreground
-/// style it is drawn with. A glyph that stands in for an SF Symbol has that symbol's name, such
-/// as `chevron.right`, but it is never drawn with that symbol. Other glyphs, such as `github`
-/// and `theme`, have the design's own names, which are not SF Symbol names.
+/// style it is drawn with. A glyph's name is the name of its image in the catalog. Many of these
+/// names are also SF Symbol names, such as `chevron.right`, but a glyph is never drawn with that
+/// symbol, and its picture can differ from the symbol's: `star` is a four-point sparkle, and the
+/// five-point star is `starFive`; `info` is an "i" inside a circle. Other glyphs, such as
+/// `github` and `theme`, have the design's own names, which are not SF Symbol names.
+///
+/// Choose a glyph by its picture in the design, not by the SF Symbol that has the same name.
 ///
 /// Every component draws its icons through this type, so one place decides where the images
 /// come from.
