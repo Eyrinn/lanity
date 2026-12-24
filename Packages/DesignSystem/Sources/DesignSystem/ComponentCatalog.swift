@@ -4,10 +4,13 @@
 
 import SwiftUI
 
-/// A selection of the shared components on one page, in their main states. It exists for its
-/// previews, which show the components in light and in dark. It does not show every component
-/// or every state: the previews in each component's own file show it in more states.
-struct ComponentCatalog: View {
+/// Every shared component on one page, in its main states, and every glyph. It exists for its
+/// previews, which show the components in light and in dark, and for the package's
+/// `render-token-catalog` tool, which draws it into an image with `--components`. It does not
+/// show every state: the previews in each component's own file show more of them.
+public struct ComponentCatalog: View {
+    private let scrolls: Bool
+
     @State private var segment = "Active"
     @State private var goal = 2
     @State private var full = 7
@@ -16,8 +19,14 @@ struct ComponentCatalog: View {
     @State private var reminders = true
     @State private var sounds = false
 
-    var body: some View {
-        PreviewSurface {
+    /// - Parameter scrolls: Whether the page scrolls. `ImageRenderer` draws nothing inside a
+    ///   scroll view, so a page drawn into an image is made with `false`, at its full height.
+    public init(scrolls: Bool = true) {
+        self.scrolls = scrolls
+    }
+
+    public var body: some View {
+        PreviewSurface(scrolls: scrolls) {
             VStack(alignment: .leading, spacing: Tokens.Dimension.space24) {
                 section("Navigation") {
                     NavigationBar("Habits", leading: .back {}, confirm: HeaderAction("Edit") {})
@@ -96,8 +105,34 @@ struct ComponentCatalog: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                section("Glyphs") {
+                    Grid(alignment: .leading, horizontalSpacing: Tokens.Dimension.space8,
+                         verticalSpacing: Tokens.Dimension.space12) {
+                        ForEach(Self.glyphRows, id: \.first) { row in
+                            GridRow {
+                                ForEach(row, id: \.self) { glyph in
+                                    VStack(spacing: Tokens.Dimension.space4) {
+                                        GlyphView(glyph, side: 24)
+                                            .foregroundStyle(Tokens.Theme.textPrimary)
+                                        Text(glyph.name)
+                                            .typography(Tokens.Typography.iOSCaption2)
+                                            .foregroundStyle(Tokens.Theme.textSecondary)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.6)
+                                    }
+                                    .frame(width: 80)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /// Every glyph, four to a row.
+    private static let glyphRows: [[Glyph]] = stride(from: 0, to: Glyph.allCases.count, by: 4).map {
+        Array(Glyph.allCases[$0..<min($0 + 4, Glyph.allCases.count)])
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
