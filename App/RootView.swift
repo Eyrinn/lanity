@@ -84,7 +84,7 @@ struct RootView: View {
         case .more:
             MoreToComePage()
         case .day, .habits:
-            // Their own screens fill these pages; until then they are the empty canvas.
+            // These pages show the empty canvas.
             Color.clear
         }
     }

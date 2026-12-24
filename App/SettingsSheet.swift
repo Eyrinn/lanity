@@ -5,8 +5,8 @@
 import DesignSystem
 import SwiftUI
 
-/// The sheet the settings button opens. For now it holds only its header with a Done button;
-/// the settings themselves come in a later change.
+/// The sheet the settings button opens. It shows its title, Settings, and a Done button that
+/// closes it.
 struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
