@@ -25,8 +25,8 @@ enum BuildConfiguration: Sendable {
 ///
 /// The arguments:
 /// - `-startPage more|day|habits`: the page the app opens on.
-/// - `-now <ISO 8601>`: a fixed current moment, such as `2026-12-23T09:41:00Z` or
-///   `2026-12-23`.
+/// - `-now <ISO 8601>`: a fixed current moment, such as `2026-12-23T09:41:00Z`, or a date
+///   alone, such as `2026-12-23`, which fixes that date in the device's time zone.
 /// - `-seed empty|demo`: a database in memory, empty or filled with synthetic habits, in
 ///   place of the database on the device.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. Each of the three
@@ -80,12 +80,24 @@ struct LaunchOptions: Equatable, Sendable {
         return values
     }
 
-    /// A moment in ISO 8601: a date and a time with a time zone, or a date alone, which is
-    /// read as its start in UTC.
+    /// A moment in ISO 8601: a date and a time with a time zone, or a date alone.
+    ///
+    /// A date alone is read as noon of that date in the device's time zone, which is the zone
+    /// the app takes the current day in. Noon is later than the latest hour a new day can
+    /// start, so the fixed day is that date for every day boundary.
     private static func moment(_ text: String) -> Date? {
         if let moment = try? Date(text, strategy: .iso8601) {
             return moment
         }
-        return try? Date(text, strategy: .iso8601.year().month().day())
+        guard let date = try? Date(text, strategy: .iso8601.year().month().day()) else {
+            return nil
+        }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = .gmt
+        var components = utc.dateComponents([.year, .month, .day], from: date)
+        components.hour = 12
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = .current
+        return local.date(from: components)
     }
 }

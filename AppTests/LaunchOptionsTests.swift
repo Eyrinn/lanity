@@ -38,9 +38,14 @@ private let app = "/Applications/Lanity.app/Lanity"
     #expect(LaunchOptions(arguments: [app, "-seed", "empty"], configuration: .debug).seed == .empty)
 }
 
-@Test func aDateAloneIsReadAsTheStartOfThatDayInUTC() {
+@Test func aDateAloneFixesThatDateInTheDeviceTimeZoneForEveryDayBoundary() throws {
     let options = LaunchOptions(arguments: [app, "-now", "2026-12-23"], configuration: .debug)
-    #expect(options.now == Date(timeIntervalSince1970: 1_797_984_000))
+    let now = try #require(options.now)
+    for hour in 0...CalendarSettings.latestDayBoundaryHour {
+        let settings = CalendarSettings(dayBoundaryHour: hour, firstWeekday: .monday)
+        #expect(settings.day(of: now, in: .current) == Day(year: 2026, month: 12, day: 23),
+                "a new day that starts at \(hour):00")
+    }
 }
 
 @Test func anArgumentWithAnUnknownValueIsIgnored() {
