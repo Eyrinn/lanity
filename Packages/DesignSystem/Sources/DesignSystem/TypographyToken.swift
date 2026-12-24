@@ -2,10 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import CoreText
 import SwiftUI
 
 #if canImport(UIKit)
 import UIKit
+#else
+import AppKit
 #endif
 
 /// One text style of the design, mapped to a Dynamic Type text style.
@@ -19,7 +22,9 @@ public struct TypographyToken: Sendable, Hashable {
     /// `.serif` (New York) for display styles, `.default` (San Francisco) for the others.
     public let design: Font.Design
     public let weight: Font.Weight
-    /// Extra space between characters, in points.
+    /// Extra space between characters, in points: the design's letter spacing. It is the
+    /// only space added between characters, because the modifier takes off the tracking
+    /// that the system adds to its fonts by size.
     public let tracking: CGFloat
     /// The distance from one line to the next, as a ratio of the font size.
     public let lineHeight: CGFloat
@@ -68,8 +73,60 @@ public struct TypographyToken: Sendable, Hashable {
         #endif
     }
 
+    /// The tracking that the system adds to every character of `font`, in points. The font
+    /// holds it in a table by size, and the system adds it when it lays out the text. It is
+    /// the difference between the advance the system gives a glyph and the advance that the
+    /// font file holds for that glyph.
+    static func systemTracking(of font: CTFont) -> CGFloat {
+        var character = UniChar(UInt8(ascii: "n"))
+        var glyph: CGGlyph = 0
+        guard CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) else { return 0 }
+        let laidOut = CGFloat(CTFontGetAdvancesForGlyphs(font, .horizontal, &glyph, nil, 1))
+        let graphicsFont = CTFontCopyGraphicsFont(font, nil)
+        var units: Int32 = 0
+        guard graphicsFont.getGlyphAdvances(glyphs: &glyph, count: 1, advances: &units) else { return 0 }
+        return laidOut - CGFloat(units) * CTFontGetSize(font) / CGFloat(graphicsFont.unitsPerEm)
+    }
+
+    /// The tracking that the system adds to every character of this style's font at a text
+    /// size, in points.
+    func systemTracking(at size: DynamicTypeSize) -> CGFloat {
+        #if canImport(UIKit)
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        var descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: uiTextStyle, compatibleWith: traits)
+        if design == .serif, let serif = descriptor.withDesign(.serif) {
+            descriptor = serif
+        }
+        return Self.systemTracking(of: UIFont(descriptor: descriptor, size: 0) as CTFont)
+        #else
+        // A Mac has no Dynamic Type, so the font has the style's one size there.
+        var descriptor = NSFontDescriptor.preferredFontDescriptor(forTextStyle: nsTextStyle)
+        if design == .serif, let serif = descriptor.withDesign(.serif) {
+            descriptor = serif
+        }
+        guard let font = NSFont(descriptor: descriptor, size: 0) else { return 0 }
+        return Self.systemTracking(of: font as CTFont)
+        #endif
+    }
+
     #if canImport(UIKit)
     private var uiTextStyle: UIFont.TextStyle {
+        switch textStyle {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
+    #else
+    private var nsTextStyle: NSFont.TextStyle {
         switch textStyle {
         case .largeTitle: .largeTitle
         case .title: .title1
@@ -95,9 +152,11 @@ extension View {
     }
 }
 
-/// Sets the font and the tracking of a text style, and adds the space between the lines that
-/// the design's line height asks for: between each two lines, and half of it above the first
-/// line and below the last, so a text of one line is as high as the design draws it too.
+/// Sets the font and the letter spacing of a text style, and adds the space between the lines
+/// that the design's line height asks for: between each two lines, and half of it above the
+/// first line and below the last, so a text of one line is as high as the design draws it too.
+/// The system adds its own tracking to its fonts by size, and the design has none, so the
+/// modifier takes that tracking off and the design's letter spacing is the only spacing left.
 private struct TypographyModifier: ViewModifier {
     let token: TypographyToken
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -106,7 +165,7 @@ private struct TypographyModifier: ViewModifier {
         let extra = token.extraLineSpacing(at: dynamicTypeSize)
         content
             .font(token.font)
-            .tracking(token.tracking)
+            .tracking(token.tracking - token.systemTracking(at: dynamicTypeSize))
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)
     }
