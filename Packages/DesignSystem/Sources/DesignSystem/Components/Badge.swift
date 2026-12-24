@@ -15,6 +15,8 @@ public struct Badge: View {
         case neutral
         /// A tint of the accent colour and accent text.
         case accent
+        /// The done status's tint and accent text, for something that is done.
+        case done
     }
 
     private let label: LocalizedStringKey
@@ -53,18 +55,26 @@ public struct Badge: View {
         HStack(spacing: Tokens.Dimension.space4) {
             if let icon, let iconLabel {
                 GlyphView(icon, side: 12)
-                    .foregroundStyle(tone == .accent ? Tokens.Theme.iconAccent : Tokens.Theme.iconSecondary)
+                    .foregroundStyle(tone == .neutral ? Tokens.Theme.iconSecondary : Tokens.Theme.iconAccent)
                     .accessibilityLabel(Text(iconLabel))
             }
             Text(label)
                 .typography(Tokens.Typography.iOSFootnoteEmphasized)
                 .lineLimit(1)
-                .foregroundStyle(tone == .accent ? Tokens.Theme.textAccent : Tokens.Theme.textSecondary)
+                .foregroundStyle(tone == .neutral ? Tokens.Theme.textSecondary : Tokens.Theme.textAccent)
         }
         .padding(.horizontal, Tokens.Dimension.space8)
         .frame(minHeight: 24)
-        .background(tone == .accent ? Tokens.Theme.accentTint : Tokens.Theme.controlFill, in: Capsule())
+        .background(fill, in: Capsule())
         .accessibilityElement(children: .combine)
+    }
+
+    private var fill: Color {
+        switch tone {
+        case .neutral: Tokens.Theme.controlFill
+        case .accent: Tokens.Theme.accentTint
+        case .done: Tokens.Theme.statusDoneTint
+        }
     }
 }
 
@@ -84,6 +94,7 @@ private struct BadgePreview: View {
             HStack(spacing: Tokens.Dimension.space8) {
                 Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .neutral)
                 Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .accent)
+                Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .done)
                 Badge("Backfilled", tone: .accent)
             }
         }

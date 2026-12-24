@@ -40,6 +40,7 @@ public enum Glyph: String, CaseIterable, Sendable {
     case doorOpenPeople = "door.open.people"
     case ellipsis
     case exclamationmarkMagnifyingglass = "exclamationmark.magnifyingglass"
+    case facebook
     case faceSmiling = "face.smiling"
     case folder
     case folderMany = "folder.many"
@@ -64,6 +65,7 @@ public enum Glyph: String, CaseIterable, Sendable {
     case trayAndArrowDown = "tray.and.arrow.down"
     case wifiSlash = "wifi.slash"
     case world
+    case x
     case xmark
 
     /// The name of the glyph's image in the asset catalog.

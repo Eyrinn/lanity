@@ -53,6 +53,15 @@ public struct ComponentCatalog: View {
                     }
                     .disabled(true)
                     HStack(spacing: Tokens.Dimension.space8) {
+                        Button("Add habit") {}.buttonStyle(.plainText)
+                        Button("Delete") {}.buttonStyle(.destructive)
+                    }
+                    HStack(spacing: Tokens.Dimension.space8) {
+                        Button("Add habit") {}.buttonStyle(.plainText)
+                        Button("Delete") {}.buttonStyle(.destructive)
+                    }
+                    .disabled(true)
+                    HStack(spacing: Tokens.Dimension.space8) {
                         IconButton(.gear, label: "Settings", style: .glass) {}
                         IconButton(.plus, label: "Add", style: .accent) {}
                         IconButton(.xmark, label: "Close", style: .plain) {}
@@ -72,10 +81,15 @@ public struct ComponentCatalog: View {
                     HStack(spacing: Tokens.Dimension.space8) {
                         DayChip("M", accessibilityName: "Monday", isOn: $monday)
                         DayChip("T", accessibilityName: "Tuesday", isOn: $tuesday)
+                        DayChip("W", accessibilityName: "Wednesday", isOn: .constant(true))
+                            .disabled(true)
+                        DayChip("T", accessibilityName: "Thursday", isOn: .constant(false))
+                            .disabled(true)
                     }
                     HStack(spacing: Tokens.Dimension.space8) {
                         Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .neutral)
                         Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .accent)
+                        Badge("Backfilled", icon: .arrowUturnBackward, iconLabel: "Past day", tone: .done)
                     }
                 }
                 section("Lists") {
