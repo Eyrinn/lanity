@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Draws the token catalog in the light and the dark appearance, side by side, into one PNG
-// at the path given as the only argument.
+// at the path given as the only argument. With `--components` before the path, it draws the
+// component catalog instead: every shared component and every glyph.
 //
 //     swift run --package-path Packages/DesignSystem render-token-catalog catalog.png
+//     swift run --package-path Packages/DesignSystem render-token-catalog --components components.png
 
 import DesignSystem
 import Foundation
@@ -21,16 +23,26 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
-let arguments = CommandLine.arguments.dropFirst()
-guard arguments.count == 1, let path = arguments.first else {
-    fail("give the path of the PNG to write, and nothing else")
+var arguments = Array(CommandLine.arguments.dropFirst())
+let components = arguments.first == "--components"
+if components {
+    arguments.removeFirst()
+}
+guard arguments.count == 1, let path = arguments.first, !path.hasPrefix("--") else {
+    fail("give the path of the PNG to write, after `--components` or alone, and nothing else")
 }
 
 let page = HStack(alignment: .top, spacing: 0) {
     ForEach([ColorScheme.light, .dark], id: \.self) { scheme in
-        TokenCatalog(scrolls: false)
-            .frame(width: pageWidth)
-            .environment(\.colorScheme, scheme)
+        Group {
+            if components {
+                ComponentCatalog(scrolls: false)
+            } else {
+                TokenCatalog(scrolls: false)
+            }
+        }
+        .frame(width: pageWidth)
+        .environment(\.colorScheme, scheme)
     }
 }
 
