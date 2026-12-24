@@ -1,0 +1,100 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@, page %lld of %lld" : {
+      "comment" : "What VoiceOver reads for a page: its name, then its position, such as \"Day, page 2 of 3\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, page %2$lld of %3$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, сторінка %2$lld з %3$lld"
+          }
+        }
+      }
+    },
+    "Day" : {
+      "comment" : "The name of the page that shows today's habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "comment" : "The button that closes a sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Habits" : {
+      "comment" : "The name of the page that lists the habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звички"
+          }
+        }
+      }
+    },
+    "Lanity grows one piece at a time. This space is kept for what comes next." : {
+      "comment" : "The note on the page for the sections still to come.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanity росте крок за кроком. Це місце чекає на те, що з’явиться далі."
+          }
+        }
+      }
+    },
+    "More to come" : {
+      "comment" : "The title and the name of the page for the sections still to come.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі буде"
+          }
+        }
+      }
+    },
+    "Pages" : {
+      "comment" : "What VoiceOver reads for the page dots in the top bar.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінки"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "comment" : "The settings button in the top bar, and the title of the settings sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштування"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
