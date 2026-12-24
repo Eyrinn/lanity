@@ -82,18 +82,34 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # UI tests that drive the app as a person does, such as a swipe between the pages. The
+  # Lanity scheme runs them with the unit tests, in CI too.
+  LanityUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AppUITests
+    dependencies:
+      - target: Lanity
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lanity.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   Lanity:
     build:
       targets:
         Lanity: all
         LanityTests: [test]
+        LanityUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - LanityTests
+        - LanityUITests
         - package: Core/CoreTests
         - package: LocalStore/LocalStoreTests
         - package: DesignSystem/DesignSystemTests
