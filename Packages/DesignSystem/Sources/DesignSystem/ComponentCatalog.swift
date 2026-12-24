@@ -89,6 +89,8 @@ public struct ComponentCatalog: View {
                         ListRow("Daily goal") {
                             ValueStepper("Daily goal", value: $goal, in: 1...7)
                         }
+                        CheckRow("Light", icon: .theme, isSelected: true) {}
+                        ListRow("Delete habit", icon: .trash, tone: .destructive)
                     }
                 }
                 section("Habit") {
