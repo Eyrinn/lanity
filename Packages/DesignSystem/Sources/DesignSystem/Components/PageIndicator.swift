@@ -33,20 +33,20 @@ public struct PageIndicator: View {
 
     public var body: some View {
         let current = steps.clamped(selection)
-        HStack(spacing: Tokens.Dimension.space4) {
+        HStack(spacing: Self.spacing) {
             ForEach(0..<count, id: \.self) { index in
                 Capsule()
                     .fill(index == current ? Tokens.Theme.iconPrimary : Tokens.Theme.iconSecondary)
-                    .frame(width: index == current ? 18 : 6, height: 6)
+                    .frame(width: dotWidth(of: index, current: current), height: Self.dotSize)
             }
         }
         .padding(.vertical, Tokens.Dimension.space8)
-        .padding(.horizontal, Tokens.Dimension.space12)
+        .padding(.horizontal, Self.endPadding)
         .background(Tokens.Theme.materialChrome, in: Capsule())
         .overlay {
             Capsule().strokeBorder(Tokens.Theme.materialChromeStroke, lineWidth: 1)
         }
-        .overlay { tapAreas }
+        .overlay { tapAreas(current: current) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Pages"))
         .accessibilityValue(pageDescription(current))
@@ -59,12 +59,38 @@ public struct PageIndicator: View {
         }
     }
 
-    /// One area per dot, side by side over the whole capsule, each 44 points high.
-    private var tapAreas: some View {
+    /// The side of a dot, and the height of the dot of the current page.
+    private static let dotSize: CGFloat = 6
+    /// The width of the dot of the current page.
+    private static let currentDotWidth: CGFloat = 18
+    /// The space between two dots.
+    private static let spacing = Tokens.Dimension.space4
+    /// The space between the first or the last dot and the end of the capsule.
+    private static let endPadding = Tokens.Dimension.space12
+
+    /// The width of the dot at `index` when the page at `current` is on the screen.
+    private func dotWidth(of index: Int, current: Int) -> CGFloat {
+        index == current ? Self.currentDotWidth : Self.dotSize
+    }
+
+    /// The width of the part of the capsule that takes the touches for the dot at `index`: the
+    /// dot, half the space to each neighbouring dot, and the padding at an end of the capsule.
+    /// The parts of all dots fill the capsule from end to end.
+    private func tapAreaWidth(of index: Int, current: Int) -> CGFloat {
+        let leading = index == 0 ? Self.endPadding : Self.spacing / 2
+        let trailing = index == count - 1 ? Self.endPadding : Self.spacing / 2
+        return leading + dotWidth(of: index, current: current) + trailing
+    }
+
+    /// One area per dot, side by side over the whole capsule, each 44 points high. Each area
+    /// is as wide as its dot's part of the capsule, so a tap on a dot always shows its page,
+    /// also on the dot of the current page, which is wider than the others.
+    private func tapAreas(current: Int) -> some View {
         HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { index in
                 Color.clear
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(width: tapAreaWidth(of: index, current: current))
+                    .frame(maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .onTapGesture { select(index) }
             }
