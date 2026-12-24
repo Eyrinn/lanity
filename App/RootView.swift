@@ -18,7 +18,8 @@ struct RootView: View {
 
     /// - Parameters:
     ///   - startPage: The page the app opens on.
-    ///   - sheet: A sheet that is open at launch, from a Debug launch argument.
+    ///   - sheet: A sheet from a Debug launch argument. Any sheet opens the settings sheet at
+    ///     launch, which is the only sheet the app has.
     init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil) {
         _page = State(initialValue: startPage)
         _isSettingsPresented = State(initialValue: sheet != nil)

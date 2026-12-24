@@ -29,7 +29,8 @@ enum BuildConfiguration: Sendable {
 ///   `2026-12-23`.
 /// - `-seed empty|demo`: a database in memory, empty or filled with synthetic habits, in
 ///   place of the database on the device.
-/// - `-sheet settings|howToUse|about`: a sheet that is open at launch.
+/// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. Each of the three
+///   values opens the settings sheet, which is the only sheet the app has.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
