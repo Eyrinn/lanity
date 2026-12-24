@@ -42,9 +42,10 @@ public struct PageIndicator: View {
         }
         .padding(.vertical, Self.verticalPadding)
         .padding(.horizontal, Self.endPadding)
+        .padding(Self.borderWidth)
         .background(Tokens.Theme.materialChrome, in: Capsule())
         .overlay {
-            Capsule().strokeBorder(Tokens.Theme.materialChromeStroke, lineWidth: 1)
+            Capsule().strokeBorder(Tokens.Theme.materialChromeStroke, lineWidth: Self.borderWidth)
         }
         .overlay { tapAreas(current: current) }
         .accessibilityElement(children: .ignore)
@@ -69,8 +70,11 @@ public struct PageIndicator: View {
     private static let endPadding = Tokens.Dimension.space12
     /// The space between the dots and the top or the bottom of the capsule.
     private static let verticalPadding = Tokens.Dimension.space8
-    /// The height of the capsule: a dot, with the padding above and below it.
-    private static let capsuleHeight = dotSize + 2 * verticalPadding
+    /// The width of the capsule's border. The border is outside the padding, as in the design,
+    /// so the capsule is 64 by 24 points with three pages.
+    private static let borderWidth: CGFloat = 1
+    /// The height of the capsule: a dot, with the padding and the border above and below it.
+    private static let capsuleHeight = dotSize + 2 * (verticalPadding + borderWidth)
 
     /// The width of the dot at `index` when the page at `current` is on the screen.
     private func dotWidth(of index: Int, current: Int) -> CGFloat {
@@ -78,11 +82,13 @@ public struct PageIndicator: View {
     }
 
     /// The width of the part of the capsule that takes the touches for the dot at `index`: the
-    /// dot, half the space to each neighbouring dot, and the padding at an end of the capsule.
+    /// dot, half the space to each neighbouring dot, and the padding and the border at an end of
+    /// the capsule.
     /// The parts of all dots fill the capsule from end to end.
     private func tapAreaWidth(of index: Int, current: Int) -> CGFloat {
-        let leading = index == 0 ? Self.endPadding : Self.spacing / 2
-        let trailing = index == count - 1 ? Self.endPadding : Self.spacing / 2
+        let end = Self.endPadding + Self.borderWidth
+        let leading = index == 0 ? end : Self.spacing / 2
+        let trailing = index == count - 1 ? end : Self.spacing / 2
         return leading + dotWidth(of: index, current: current) + trailing
     }
 

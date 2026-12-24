@@ -73,14 +73,15 @@ struct PageIndicatorTapTests {
         try? await Task.sleep(for: .milliseconds(100))
     }
 
-    // The capsule is 12 points of padding, then the dots, 4 points apart, then 12 points of
-    // padding. The dot of the current page is 18 points wide and the others 6 points.
+    // The capsule is a 1 point border and 12 points of padding, then the dots, 4 points apart,
+    // then 12 points of padding and the border. The dot of the current page is 18 points wide
+    // and the others 6 points.
 
     @Test func aTapOnTheMiddleDotMovesToTheMiddlePage() async {
         let selection = Selection(0)
         let window = window(showing: selection)
-        // The middle dot spans 34 to 40 on the first page.
-        await click(window, atIndicatorX: 37)
+        // The middle dot spans 35 to 41 on the first page.
+        await click(window, atIndicatorX: 38)
         #expect(selection.index == 1)
     }
 
@@ -90,7 +91,7 @@ struct PageIndicatorTapTests {
         for y: CGFloat in [21.5, -21.5] {
             let selection = Selection(0)
             let window = window(showing: selection)
-            await click(window, atIndicatorX: 37, y: y)
+            await click(window, atIndicatorX: 38, y: y)
             #expect(selection.index == 1)
         }
     }
@@ -98,16 +99,16 @@ struct PageIndicatorTapTests {
     @Test func aTapOnTheMarkedDotOfTheFirstPageStaysOnIt() async {
         let selection = Selection(0)
         let window = window(showing: selection)
-        // The marked dot spans 12 to 30 on the first page; its centre is at 21.
-        await click(window, atIndicatorX: 21)
+        // The marked dot spans 13 to 31 on the first page; its centre is at 22.
+        await click(window, atIndicatorX: 22)
         #expect(selection.index == 0)
     }
 
     @Test func aTapOnTheMarkedDotOfTheLastPageStaysOnIt() async {
         let selection = Selection(2)
         let window = window(showing: selection)
-        // The marked dot spans 32 to 50 on the last page; its centre is at 41.
-        await click(window, atIndicatorX: 41)
+        // The marked dot spans 33 to 51 on the last page; its centre is at 42.
+        await click(window, atIndicatorX: 42)
         #expect(selection.index == 2)
     }
 }
