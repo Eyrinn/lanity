@@ -29,3 +29,12 @@ import Testing
 @Test func aFontWhoseOwnLinesAreFartherApartKeepsItsSpacing() {
     #expect(TypographyToken.extraLineSpacing(pointSize: 15, fontLineHeight: 22, lineHeight: 1.3333) == 0)
 }
+
+@MainActor @Test func aStyleWithNoLetterSpacingDrawsTheTextAsWideAsItsFontAlone() {
+    let text = "Lanity grows one piece at a time."
+    for token in Tokens.Typography.all where token.value.tracking == 0 {
+        let styled = ImageRenderer(content: Text(text).typography(token.value).fixedSize()).cgImage?.width
+        let plain = ImageRenderer(content: Text(text).font(token.value.font).fixedSize()).cgImage?.width
+        #expect(styled != nil && styled == plain, "\(token.name)")
+    }
+}
