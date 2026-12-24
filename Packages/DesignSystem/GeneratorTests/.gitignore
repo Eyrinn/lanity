@@ -1,0 +1,2 @@
+# Python writes a bytecode cache next to the test module when it runs it.
+__pycache__/

@@ -29,6 +29,8 @@ packages:
     path: Packages/Core
   LocalStore:
     path: Packages/LocalStore
+  DesignSystem:
+    path: Packages/DesignSystem
 
 targets:
   Lanity:
@@ -39,6 +41,7 @@ targets:
     dependencies:
       - package: Core
       - package: LocalStore
+      - package: DesignSystem
     # Settings for this machine only, such as DEVELOPMENT_TEAM. The settings below override
     # the file, so it cannot change the bundle identifier or the other values set here.
     configFiles:
@@ -93,3 +96,4 @@ schemes:
         - LanityTests
         - package: Core/CoreTests
         - package: LocalStore/LocalStoreTests
+        - package: DesignSystem/DesignSystemTests

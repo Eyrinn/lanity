@@ -36,6 +36,14 @@ jobs:
         # actions/checkout v7.0.1, pinned to its commit.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
+      - name: Check the generated design tokens
+        # Tokens.swift is generated from the token files by scripts/tokens.py. This step fails
+        # when the committed file differs from what the script writes: after a hand edit of
+        # Tokens.swift, or after a token change without a new Tokens.swift.
+        run: |
+          python3 -m unittest discover -s Packages/DesignSystem/GeneratorTests
+          scripts/tokens.py --check
+
       - name: Select Xcode ${{ env.XCODE_MAJOR }}
         run: |
           xcode_app="$(scripts/find-xcode.sh "$XCODE_MAJOR")"
