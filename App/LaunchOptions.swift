@@ -30,7 +30,7 @@ enum BuildConfiguration: Sendable {
 /// - `-seed empty|demo`: a database in memory, empty or filled with synthetic habits, in
 ///   place of the database on the device.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. Each of the three
-///   values opens the settings sheet, which is the only sheet the app has.
+///   values opens the settings sheet.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
